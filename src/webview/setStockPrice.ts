@@ -31,7 +31,7 @@ async function setStockPrice(stockService: StockService) {
         window.showErrorMessage('保存失败！');
         return;
       case 'donate':
-        commands.executeCommand('leek-fund.donate');
+        commands.executeCommand('leekfund-private.donate');
         return;
       case 'refresh':
         const list = stockDataHandler(stockService);
@@ -134,20 +134,11 @@ export async function updateStockPrice() {
     }
   }
   try {
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const qryFundInfos = filterCodes.map((filterCode) => {
-      return FundService.qryFundInfo(filterCode);
-    });
-    const resultFundInfos = await Promise.allSettled(qryFundInfos);
-    const fundInfos: any[] = [];
-    for (const resultFundInfo of resultFundInfos) {
-      if (resultFundInfo.status === 'fulfilled') {
-        const fundStrings = /jsonpgz\((.*)\);/.exec(resultFundInfo.value) || [];
-        const fundString = fundStrings.length === 2 ? fundStrings[1] : '';
-        const fundInfo = JSON.parse(fundString);
-        fundInfos.push(fundInfo);
-      }
-    }
+    // 批量获取基金最新净值（原 fundgz JSONP 接口已下线，改用天天基金移动接口）
+    // 过滤掉接口无数据的占位项（dwjz 为 '--'），避免 NaN 覆盖持仓金额
+    const fundInfos: any[] = (await FundService.qryFundInfos(filterCodes)).filter(
+      (item: any) => item.dwjz && item.dwjz !== '--'
+    );
     fundInfos.forEach((item: any) => {
       const { fundcode: FCODE, gztime: GZTIME, dwjz: NAV, jzrq: PDATE } = item;
       const time = GZTIME?.substr(0, 10);

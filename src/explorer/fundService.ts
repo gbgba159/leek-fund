@@ -23,6 +23,9 @@ export default class FundService extends LeekService {
   private amountRefreshCount: number; // 在一个轮询周期内，刷新数据的次数
   private fundCodesSet: Set<string>; // 存储fundCode的集合
   public fundList: Array<LeekTreeItem> = [];
+  /** 最近一次成功获取的基金数据（fundcode -> 归一化 item）。
+   *  接口偶发限流/网络抖动时会缺失部分基金，用该缓存兜底，避免"暂无数据"闪烁 */
+  private static fundDataCache = new Map<string, any>();
 
   constructor(context: ExtensionContext) {
     super();
@@ -70,33 +73,29 @@ export default class FundService extends LeekService {
         this.fundCodesSet.clear();
       }
 
-      const qryFundInfos = fundCodes.map((fundCode) => {
-        return FundService.qryFundInfo(fundCode);
+      // 批量拉取基金信息（原 fundgz JSONP 接口已下线，改用天天基金移动接口）
+      let fundInfos: Array<any> = [];
+      try {
+        fundInfos = await FundService.qryFundInfos(fundCodes);
+      } catch (err) {
+        console.error('qryFundInfos error:', err);
+      }
+      // 接口偶发限流/网络抖动会导致部分基金缺失：
+      // 1) 本轮拉取成功的写入缓存；2) 缺失的优先用最近一次成功数据兜底；3) 从未成功过的才显示"暂无数据"
+      fundInfos = fundInfos.map((item: any) => {
+        if (item && item.dwjz && item.dwjz !== '--') {
+          FundService.fundDataCache.set(item.fundcode, item);
+          return item;
+        }
+        return FundService.fundDataCache.get(item?.fundcode) || item;
       });
-      const resultFundInfos = await Promise.allSettled(qryFundInfos);
-      const fundInfos = [];
-      for (const resultFundInfo of resultFundInfos) {
-        if (resultFundInfo.status === 'fulfilled') {
-          const fundStrings = /jsonpgz\((.*)\);/.exec(resultFundInfo.value) || [];
-          const fundString = fundStrings.length === 2 ? fundStrings[1] : '';
-          // 不支持海外鸡了
-          // https://github.com/LeekHub/leek-fund/pull/390
-          if (fundString) {
-            const fundInfo = JSON.parse(fundString);
-            fundInfos.push(fundInfo);
-          } else {
-            // 不支持的基金，构造一个空数据用于展示，防止用户疑惑添加基金后不展示
-            const fundCode = resultFundInfo.value.split('#')[0];
-            fundInfos.push({
-              fundcode: fundCode,
-              name: `${fundCode}暂无数据`,
-              gszzl: '--',
-              dwjz: '--',
-              jzrq: '',
-              gsz: '--',
-              gztime: '',
-            });
-          }
+      // 整次请求失败时回退到缓存，缓存也为空（从未成功过）才返回空列表
+      if (!fundInfos.length) {
+        fundInfos = fundCodes
+          .map((code: string) => FundService.fundDataCache.get(code))
+          .filter(Boolean);
+        if (!fundInfos.length) {
+          return [];
         }
       }
       const fundAmountObj: any = globalState.fundAmount;
@@ -186,24 +185,78 @@ export default class FundService extends LeekService {
     }
   }
 
-  static qryFundInfo(fundCode: string): Promise<string> {
-    return new Promise((resolve, reject) => {
-      if (!fundCode) {
-        reject('');
-      } else {
-        const url = `https://fundgz.1234567.com.cn/js/${fundCode}.js?rt=1589463125600`;
-        Axios.get(url, {
+  /**
+   * 批量获取基金信息（带一次重试）
+   *
+   * 原接口 `fundgz.1234567.com.cn/js/{code}.js` 的 JSONP 已下线（返回东方财富 404 页面），
+   * 现改用天天基金移动接口 FundMNFInfo，一次请求整组基金。
+   * - 网络抖动/接口限流会造成偶发失败或返回不完整（表现为"有时有数据有时暂无数据"），
+   *   这里失败或结果不完整时自动重试一次；
+   * - 监管下架实时估值后部分基金 GSZ/GSZZL/GZTIME 为 null，
+   *   此时回退展示单位净值(NAV)与净值日涨跌幅(NAVCHGRT)，保证列表始终有数据。
+   */
+  static async qryFundInfos(fundCodes: Array<string>): Promise<Array<any>> {
+    const request = () =>
+      Axios.get(
+        `https://fundmobapi.eastmoney.com/FundMNewApi/FundMNFInfo?pageIndex=1&pageSize=${fundCodes.length}&plat=Android&appType=ttjj&product=EFund&Version=1&deviceid=${Math.random()
+          .toString(36)
+          .substring(2)}&Fcodes=${fundCodes.join(',')}`,
+        {
           headers: randHeader(),
-        })
-          .then((resp) => {
-            resolve(`${fundCode}#${resp.data}`);
-          })
-          .catch((err) => {
-            console.error(err);
-            reject('');
-          });
+        }
+      );
+
+    const normalize = (datas: Array<any>): Array<any> => {
+      const dataMap = new Map<string, any>();
+      datas.forEach((item: any) => {
+        if (item?.FCODE) {
+          dataMap.set(String(item.FCODE), item);
+        }
+      });
+      return fundCodes.map((fundCode) => {
+        const item = dataMap.get(fundCode);
+        if (!item) {
+          // 接口无数据的基金，构造一个空数据用于展示，防止用户疑惑添加基金后不展示
+          return {
+            fundcode: fundCode,
+            name: `${fundCode}暂无数据`,
+            gszzl: '--',
+            dwjz: '--',
+            jzrq: '',
+            gsz: '--',
+            gztime: '',
+          };
+        }
+        const hasEstimate = item.GSZ !== null && item.GSZ !== undefined && item.GSZ !== '--';
+        return {
+          fundcode: item.FCODE,
+          name: item.SHORTNAME,
+          gsz: hasEstimate ? item.GSZ : item.NAV,
+          gztime: hasEstimate ? item.GZTIME : `${item.PDATE} 15:00`,
+          gszzl: hasEstimate ? item.GSZZL : item.NAVCHGRT,
+          dwjz: item.NAV,
+          jzrq: item.PDATE,
+        };
+      });
+    };
+
+    // 最多尝试 2 次：网络错误或返回不完整（部分基金缺失）时重试一次
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      try {
+        const response = await request();
+        const datas: Array<any> = response?.data?.Datas || [];
+        if (attempt < 2 && (datas.length === 0 || datas.length < fundCodes.length)) {
+          continue;
+        }
+        return normalize(datas);
+      } catch (err) {
+        if (attempt >= 2) {
+          throw err;
+        }
+        console.error('qryFundInfos retry:', err);
       }
-    });
+    }
+    return [];
   }
 
   static async getRankFund(): Promise<Array<any>> {
