@@ -89,14 +89,18 @@ export default class FundService extends LeekService {
         }
         return FundService.fundDataCache.get(item?.fundcode) || item;
       });
-      // 整次请求失败时回退到缓存，缓存也为空（从未成功过）才返回空列表
+      // 整次请求失败时构造占位项继续走渲染流程：
+      // 下方会用"上一轮已渲染的树节点"兜底替换占位，杜绝轮询期间"暂无数据"闪烁；从未成功过的才真正显示占位
       if (!fundInfos.length) {
-        fundInfos = fundCodes
-          .map((code: string) => FundService.fundDataCache.get(code))
-          .filter(Boolean);
-        if (!fundInfos.length) {
-          return [];
-        }
+        fundInfos = fundCodes.map((code: string) => ({
+          fundcode: code,
+          name: `${code}暂无数据`,
+          gszzl: '--',
+          dwjz: '--',
+          jzrq: '',
+          gsz: '--',
+          gztime: '',
+        }));
       }
       const fundAmountObj: any = globalState.fundAmount;
       const keyLength = Object.keys(fundAmountObj).length;
@@ -153,16 +157,37 @@ export default class FundService extends LeekService {
           showEarnings: keyLength > 0 && amount !== 0,
           yestPriceDate: PDATE,
         };
-        this.updateTime = obj.time || '';
-        if (!this.fundCodesSet.has(item.fundcode)) {
-          this.fundCodesSet.add(item.fundcode);
-          this.totalAmount += amount;
-          this.totalProfit += earnings;
-        }
         return new LeekTreeItem(obj, this.context);
       });
 
-      const fundList = sortData(data, order);
+      // 终极兜底：本轮拿不到数据的基金（占位节点）直接沿用上一轮已渲染的树节点，
+      // 保证只要成功展示过一次，自动轮询期间就不会再闪"暂无数据"
+      const prevItemByCode = new Map<string, LeekTreeItem>();
+      this.fundList.forEach((prev: LeekTreeItem) => {
+        if (prev?.info?.code) {
+          prevItemByCode.set(prev.info.code, prev);
+        }
+      });
+      const finalData = data.map((treeItem: LeekTreeItem) => {
+        const info: any = treeItem.info;
+        if (!(info.name || '').endsWith('暂无数据')) {
+          return treeItem;
+        }
+        return prevItemByCode.get(info.code) || treeItem;
+      });
+
+      // 收益统计放在兜底替换之后：占位项已被上一轮节点替换，收益栏不会再被瞬间拉低
+      finalData.forEach((treeItem: LeekTreeItem) => {
+        const info: any = treeItem.info;
+        this.updateTime = info.time || this.updateTime;
+        if (!this.fundCodesSet.has(info.code)) {
+          this.fundCodesSet.add(info.code);
+          this.totalAmount += info.amount || 0;
+          this.totalProfit += info.earnings || 0;
+        }
+      });
+
+      const fundList = sortData(finalData, order);
       executeStocksRemind(fundList, this.fundList);
       const oldFundList = this.fundList;
       this.setFundList(fundList);
