@@ -85,23 +85,23 @@ export async function activate(context: ExtensionContext) {
   profitBar = new ProfitStatusBar();
 
   // create fund & stock side views
-  fundTreeView = window.createTreeView('leekFundView.fund', {
+  fundTreeView = window.createTreeView('leekFundPrivateView.fund', {
     treeDataProvider: nodeFundProvider,
   });
 
-  stockTreeView = window.createTreeView('leekFundView.stock', {
+  stockTreeView = window.createTreeView('leekFundPrivateView.stock', {
     treeDataProvider: nodeStockProvider,
   });
 
-  binanceTreeView = window.createTreeView('leekFundView.binance', {
+  binanceTreeView = window.createTreeView('leekFundPrivateView.binance', {
     treeDataProvider: binanceProvider,
   });
 
-  forexTreeView = window.createTreeView('leekFundView.forex', {
+  forexTreeView = window.createTreeView('leekFundPrivateView.forex', {
     treeDataProvider: forexProvider,
   });
 
-  window.createTreeView('leekFundView.news', {
+  window.createTreeView('leekFundPrivateView.news', {
     treeDataProvider: newsProvider,
   });
 

@@ -21,10 +21,14 @@ export default class FlashNewsOutputServer implements FlashNewsServerInterface {
 
   setup() {
     if (this.isEnableOutput) {
+      // 幂等保护：已创建过 OutputChannel / 状态栏时不再重复创建，避免出现两个快讯开关栏
+      if (this.op || this.flashNewsBarItem) {
+        return;
+      }
       this.op = window.createOutputChannel('韭菜盒子 - 快讯');
       this.flashNewsBarItem = window.createStatusBarItem(StatusBarAlignment.Right, 3);
       this.flashNewsBarItem.text = `⚡️️ ${this.newsCount}`;
-      this.flashNewsBarItem.command = 'leek-fund.flash-news-show';
+      this.flashNewsBarItem.command = 'leekfund-private.flash-news-show';
       this.flashNewsBarItem.show();
       this.unregisterServer = FlashNewsDaemon.registerServer(this);
     }
@@ -48,6 +52,10 @@ export default class FlashNewsOutputServer implements FlashNewsServerInterface {
     this.unregisterServer?.();
     this.op?.dispose();
     this.flashNewsBarItem?.dispose();
+    // 清空引用，确保 destroy 后再次 setup 能正常重建
+    this.op = undefined;
+    this.flashNewsBarItem = undefined;
+    this.unregisterServer = undefined;
   }
 
   print(news: string) {
