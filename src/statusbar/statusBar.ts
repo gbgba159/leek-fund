@@ -100,28 +100,37 @@ export class StatusBar {
       return;
     }
 
+    // 兜底：配置为空或均未拉取到数据时展示上证指数
     let sz: LeekTreeItem | null = null;
-    const statusBarStocks = LeekFundConfig.getConfig('leek-fund.statusBarStock');
-    const barStockList: Array<LeekTreeItem> = new Array(statusBarStocks.length);
-
-    this.statusBarItemLabelFormat =
-      globalState.labelFormat?.['statusBarLabelFormat'] ??
-      DEFAULT_LABEL_FORMAT.statusBarLabelFormat;
-
     this.stockService.stockList.forEach((stockItem) => {
-      const { code } = stockItem.info;
-      if (code === 'sh000001') {
+      if (stockItem.info.code === 'sh000001') {
         sz = stockItem;
       }
-      if (statusBarStocks.includes(code)) {
-        // barStockList.push(stockItem);
-        barStockList[statusBarStocks.indexOf(code)] = stockItem;
+    });
+
+    // 严格按配置顺序匹配；未拉取到数据的代码本次跳过（item 数量按实际命中数分配），
+    // 修复旧实现用稀疏数组 + indexOf 槽位填充导致 forEach 跳过空洞，
+    // 从而出现顺序与配置不一致、槽位残留旧数据的问题
+    const statusBarStocks: Array<string> =
+      LeekFundConfig.getConfig('leek-fund.statusBarStock') || [];
+    const barStockList: Array<LeekTreeItem> = [];
+    statusBarStocks.forEach((code) => {
+      const found = this.stockService.stockList.find((s) => s.info.code === code);
+      if (found) {
+        barStockList.push(found);
       }
     });
 
     if (!barStockList.length) {
-      barStockList.push(sz || this.stockService.stockList[0]);
+      const fallback = sz || this.stockService.stockList[0];
+      if (fallback) {
+        barStockList.push(fallback);
+      }
     }
+
+    this.statusBarItemLabelFormat =
+      globalState.labelFormat?.['statusBarLabelFormat'] ??
+      DEFAULT_LABEL_FORMAT.statusBarLabelFormat;
 
     let count = barStockList.length - this.statusBarList.length;
     if (count > 0) {
@@ -182,7 +191,7 @@ export class StatusBar {
     stockBarItem.color = deLow ? this.riseColor : this.fallColor;
     stockBarItem.command = {
       title: 'Change stock',
-      command: 'leek-fund.changeStatusBarItem',
+      command: 'leekfund-private.changeStatusBarItem',
       arguments: [item.id],
     };
 
