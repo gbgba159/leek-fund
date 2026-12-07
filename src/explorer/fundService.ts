@@ -70,35 +70,8 @@ export default class FundService extends LeekService {
         this.fundCodesSet.clear();
       }
 
-      const qryFundInfos = fundCodes.map((fundCode) => {
-        return FundService.qryFundInfo(fundCode);
-      });
-      const resultFundInfos = await Promise.allSettled(qryFundInfos);
-      const fundInfos = [];
-      for (const resultFundInfo of resultFundInfos) {
-        if (resultFundInfo.status === 'fulfilled') {
-          const fundStrings = /jsonpgz\((.*)\);/.exec(resultFundInfo.value) || [];
-          const fundString = fundStrings.length === 2 ? fundStrings[1] : '';
-          // 不支持海外鸡了
-          // https://github.com/LeekHub/leek-fund/pull/390
-          if (fundString) {
-            const fundInfo = JSON.parse(fundString);
-            fundInfos.push(fundInfo);
-          } else {
-            // 不支持的基金，构造一个空数据用于展示，防止用户疑惑添加基金后不展示
-            const fundCode = resultFundInfo.value.split('#')[0];
-            fundInfos.push({
-              fundcode: fundCode,
-              name: `${fundCode}暂无数据`,
-              gszzl: '--',
-              dwjz: '--',
-              jzrq: '',
-              gsz: '--',
-              gztime: '',
-            });
-          }
-        }
-      }
+      // 批量拉取基金信息（原 fundgz JSONP 接口已下线，改用天天基金移动接口）
+      const fundInfos = await FundService.qryFundInfos(fundCodes);
       const fundAmountObj: any = globalState.fundAmount;
       const keyLength = Object.keys(fundAmountObj).length;
       const data = fundInfos.map((item: any) => {
@@ -186,23 +159,49 @@ export default class FundService extends LeekService {
     }
   }
 
-  static qryFundInfo(fundCode: string): Promise<string> {
-    return new Promise((resolve, reject) => {
-      if (!fundCode) {
-        reject('');
-      } else {
-        const url = `https://fundgz.1234567.com.cn/js/${fundCode}.js?rt=1589463125600`;
-        Axios.get(url, {
-          headers: randHeader(),
-        })
-          .then((resp) => {
-            resolve(`${fundCode}#${resp.data}`);
-          })
-          .catch((err) => {
-            console.error(err);
-            reject('');
-          });
+  /**
+   * 批量获取基金信息
+   *
+   * 原接口 `fundgz.1234567.com.cn/js/{code}.js` 的 JSONP 已下线（返回东方财富 404 页面），
+   * 导致所有基金显示"暂无数据"，现改用天天基金移动接口 FundMNFInfo（一次请求整组基金）。
+   *
+   * 监管下架实时估值后部分基金 GSZ/GSZZL/GZTIME 会返回 null，
+   * 此时回退展示单位净值(NAV)与净值日涨跌幅(NAVCHGRT)，保证列表始终有数据。
+   */
+  static async qryFundInfos(fundCodes: Array<string>): Promise<Array<any>> {
+    const url = `https://fundmobapi.eastmoney.com/FundMNewApi/FundMNFInfo?pageIndex=1&pageSize=${fundCodes.length}&plat=Android&appType=ttjj&product=EFund&Version=1&deviceid=leekfund&Fcodes=${fundCodes.join(',')}`;
+    const response = await Axios.get(url, { headers: randHeader() });
+    const datas: Array<any> = response?.data?.Datas || [];
+    const dataMap = new Map<string, any>();
+    datas.forEach((item: any) => {
+      if (item?.FCODE) {
+        dataMap.set(String(item.FCODE), item);
       }
+    });
+    return fundCodes.map((fundCode) => {
+      const item = dataMap.get(fundCode);
+      if (!item) {
+        // 接口无数据的基金，构造一个空数据用于展示，防止用户疑惑添加基金后不展示
+        return {
+          fundcode: fundCode,
+          name: `${fundCode}暂无数据`,
+          gszzl: '--',
+          dwjz: '--',
+          jzrq: '',
+          gsz: '--',
+          gztime: '',
+        };
+      }
+      const hasEstimate = item.GSZ !== null && item.GSZ !== undefined && item.GSZ !== '--';
+      return {
+        fundcode: item.FCODE,
+        name: item.SHORTNAME,
+        gsz: hasEstimate ? item.GSZ : item.NAV,
+        gztime: hasEstimate ? item.GZTIME : `${item.PDATE} 15:00`,
+        gszzl: hasEstimate ? item.GSZZL : item.NAVCHGRT,
+        dwjz: item.NAV,
+        jzrq: item.PDATE,
+      };
     });
   }
 

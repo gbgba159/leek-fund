@@ -20,6 +20,8 @@ export class ProfitStatusBar {
   isEnable: boolean = false;
   hideStatusBar: boolean = false;
   unsubscribe: Function = () => {};
+  /** 幂等标记：防止配置切换过程中重复 init 导致状态栏出现两个收益栏 */
+  private inited: boolean = false;
   fallColor: string = 'green';
   riseColor: string = 'red';
   constructor() {
@@ -31,6 +33,9 @@ export class ProfitStatusBar {
     this.hideStatusBar = LeekFundConfig.getConfig('leek-fund.hideStatusBar');
     //如果显示收益 && 显示状态栏
     if (this.isEnable && !this.hideStatusBar) {
+      if (this.inited) {
+        return;
+      }
       this.riseColor = LeekFundConfig.getConfig('leek-fund.riseColor');
       this.fallColor = LeekFundConfig.getConfig('leek-fund.fallColor');
       this.fundBarItem = window.createStatusBarItem(StatusBarAlignment.Left, 2);
@@ -41,6 +46,7 @@ export class ProfitStatusBar {
       this.stockBarItem.text = `${PREFIX}  --`;
       this.stockBarItem.command = 'leekfund-private.setStockPrice';
       this.stockBarItem.show();
+      this.inited = true;
 
       const profitUpdateListener = (data: ProfitStatusBarInfo) => {
         this.updateFundBarItem(data);
@@ -245,9 +251,17 @@ export class ProfitStatusBar {
   }
 
   destroy() {
+    if (!this.inited) {
+      return;
+    }
     this.unsubscribe();
     // this.fundBarItem?.hide();
     this.fundBarItem?.dispose();
     this.stockBarItem?.dispose();
+    // 清空引用并复位幂等标记，确保下次 init 能重新创建
+    this.fundBarItem = undefined;
+    this.stockBarItem = undefined;
+    this.unsubscribe = () => {};
+    this.inited = false;
   }
 }
