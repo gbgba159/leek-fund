@@ -47,7 +47,7 @@
       ]
     },
     "views": {
-      "leekFundPrivateMenu": [
+      "leekFundMenuPrivate": [
         {
           "id": "leekFundPrivateView.fund",
           "name": "Fund"
