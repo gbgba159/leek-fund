@@ -30,7 +30,7 @@ async function setAmount(fundService: FundService) {
         window.showErrorMessage('保存失败！');
         return;
       case 'donate':
-        commands.executeCommand('leek-fund.donate');
+        commands.executeCommand('leekfund-private.donate');
         return;
       case 'refresh':
         const list = fundDataHandler(fundService);

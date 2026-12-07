@@ -182,7 +182,7 @@ export class StatusBar {
     stockBarItem.color = deLow ? this.riseColor : this.fallColor;
     stockBarItem.command = {
       title: 'Change stock',
-      command: 'leek-fund.changeStatusBarItem',
+      command: 'leekfund-private.changeStatusBarItem',
       arguments: [item.id],
     };
 

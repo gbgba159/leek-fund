@@ -70,7 +70,7 @@ export function registerViewEvent(
   const binanceService = new BinanceService(context);
 
   context.subscriptions.push(
-    commands.registerCommand('leek-fund.toggleFlashNews', () => {
+    commands.registerCommand('leekfund-private.toggleFlashNews', () => {
       const isEnable = LeekFundConfig.getConfig('leek-fund.flash-news');
       LeekFundConfig.setConfig('leek-fund.flash-news', !isEnable).then(() => {
         window.showInformationMessage(`已${isEnable ? '关闭' : '启用'} OUTPUT 的 Flash News！`);
@@ -79,21 +79,21 @@ export function registerViewEvent(
   );
 
   context.subscriptions.push(
-    commands.registerCommand('leek-fund.refreshFollow', () => {
+    commands.registerCommand('leekfund-private.refreshFollow', () => {
       newsProvider.refresh();
       window.showInformationMessage(`刷新成功`);
     })
   );
 
   context.subscriptions.push(
-    commands.registerCommand('leek-fund.flash-news-show', () => {
+    commands.registerCommand('leekfund-private.flash-news-show', () => {
       flashNewsOutputServer.showOutput();
     })
   );
 
   // Fund operation
   context.subscriptions.push(
-    commands.registerCommand('leek-fund.refreshFund', () => {
+    commands.registerCommand('leekfund-private.refreshFund', () => {
       globalState.fundGroups = LeekFundConfig.getConfig('leek-fund.fundGroups', []);
       globalState.fundLists = LeekFundConfig.getConfig('leek-fund.funds', []);
       fundProvider.refresh();
@@ -104,7 +104,7 @@ export function registerViewEvent(
     })
   );
   context.subscriptions.push(
-    commands.registerCommand('leek-fund.deleteFund', (target) => {
+    commands.registerCommand('leekfund-private.deleteFund', (target) => {
       LeekFundConfig.removeFundCfg(target.id, () => {
         fundService.fundList = [];
         fundProvider.refresh();
@@ -112,7 +112,7 @@ export function registerViewEvent(
     })
   );
   context.subscriptions.push(
-    commands.registerCommand('leek-fund.addFund', (target) => {
+    commands.registerCommand('leekfund-private.addFund', (target) => {
       /* if (!service.fundSuggestList.length) {
         service.getFundSuggestList();
         window.showInformationMessage(`获取基金数据中，请稍后再试`);
@@ -131,7 +131,7 @@ export function registerViewEvent(
     })
   );
   context.subscriptions.push(
-    commands.registerCommand('leek-fund.addFundGroup', () => {
+    commands.registerCommand('leekfund-private.addFundGroup', () => {
       window.showInputBox({ placeHolder: '请输入基金分组名称' }).then((name) => {
         if (!name) {
           return;
@@ -143,7 +143,7 @@ export function registerViewEvent(
     })
   );
   context.subscriptions.push(
-    commands.registerCommand('leek-fund.removeFundGroup', (target) => {
+    commands.registerCommand('leekfund-private.removeFundGroup', (target) => {
       LeekFundConfig.removeFundGroupCfg(target.id, () => {
         fundService.fundList = [];
         fundProvider.refresh();
@@ -151,7 +151,7 @@ export function registerViewEvent(
     })
   );
   context.subscriptions.push(
-    commands.registerCommand('leek-fund.renameFundGroup', (target) => {
+    commands.registerCommand('leekfund-private.renameFundGroup', (target) => {
       window.showInputBox({ placeHolder: '请输入基金分组名称' }).then((name) => {
         if (!name) {
           return;
@@ -163,13 +163,13 @@ export function registerViewEvent(
     })
   );
   context.subscriptions.push(
-    commands.registerCommand('leek-fund.sortFund', () => {
+    commands.registerCommand('leekfund-private.sortFund', () => {
       fundProvider.changeOrder();
       fundProvider.refresh();
     })
   );
   context.subscriptions.push(
-    commands.registerCommand('leek-fund.sortAmountFund', () => {
+    commands.registerCommand('leekfund-private.sortAmountFund', () => {
       fundProvider.changeAmountOrder();
       fundProvider.refresh();
     })
@@ -177,7 +177,7 @@ export function registerViewEvent(
 
   // Stock operation
   context.subscriptions.push(
-    commands.registerCommand('leek-fund.refreshStock', () => {
+    commands.registerCommand('leekfund-private.refreshStock', () => {
       stockProvider.refresh();
       const handler = window.setStatusBarMessage(`股票数据已刷新`);
       setTimeout(() => {
@@ -186,21 +186,21 @@ export function registerViewEvent(
     })
   );
   context.subscriptions.push(
-    commands.registerCommand('leek-fund.deleteStock', (target) => {
+    commands.registerCommand('leekfund-private.deleteStock', (target) => {
       LeekFundConfig.removeStockCfg(target.id, () => {
         stockProvider.refresh();
       });
     })
   );
   context.subscriptions.push(
-    commands.registerCommand('leek-fund.addStockToBar', (target) => {
+    commands.registerCommand('leekfund-private.addStockToBar', (target) => {
       LeekFundConfig.addStockToBarCfg(target.id, () => {
         stockProvider.refresh();
       });
     })
   );
   context.subscriptions.push(
-    commands.registerCommand('leek-fund.leekCenterView', () => {
+    commands.registerCommand('leekfund-private.leekCenterView', () => {
       if (stockService.stockList.length === 0 && fundService.fundList.length === 0) {
         window.showWarningMessage('数据刷新中，请稍候！');
         return;
@@ -209,7 +209,7 @@ export function registerViewEvent(
     })
   );
   context.subscriptions.push(
-    commands.registerCommand('leek-fund.addStock', () => {
+    commands.registerCommand('leekfund-private.addStock', () => {
       // vscode QuickPick 不支持动态查询，只能用此方式解决
       // https://github.com/microsoft/vscode/issues/23633
       const qp = window.createQuickPick();
@@ -249,7 +249,7 @@ export function registerViewEvent(
     })
   );
   context.subscriptions.push(
-    commands.registerCommand('leek-fund.sortStock', () => {
+    commands.registerCommand('leekfund-private.sortStock', () => {
       stockProvider.changeOrder();
       stockProvider.refresh();
     })
@@ -260,40 +260,40 @@ export function registerViewEvent(
    */
   // 股票点击
   context.subscriptions.push(
-    commands.registerCommand('leek-fund.stockItemClick', (code, name, text, stockCode) =>
+    commands.registerCommand('leekfund-private.stockItemClick', (code, name, text, stockCode) =>
       stockTrend(code, name, stockCode)
     )
   );
   // 基金点击
   context.subscriptions.push(
-    commands.registerCommand('leek-fund.fundItemClick', (code, name) => fundTrend(code, name))
+    commands.registerCommand('leekfund-private.fundItemClick', (code, name) => fundTrend(code, name))
   );
   // 基金右键历史信息点击
   context.subscriptions.push(
-    commands.registerCommand('leek-fund.viewFundHistory', (item) => fundHistory(item))
+    commands.registerCommand('leekfund-private.viewFundHistory', (item) => fundHistory(item))
   );
   // 基金持仓
   context.subscriptions.push(
-    commands.registerCommand('leek-fund.viewFundPosition', (item) => fundPosition(item))
+    commands.registerCommand('leekfund-private.viewFundPosition', (item) => fundPosition(item))
   );
   // 基金排行
   context.subscriptions.push(
-    commands.registerCommand('leek-fund.viewFundRank', () => fundRank())
+    commands.registerCommand('leekfund-private.viewFundRank', () => fundRank())
   );
   // 基金走势图
   context.subscriptions.push(
-    commands.registerCommand('leek-fund.viewFundTrend', () => allFundTrend(fundService))
+    commands.registerCommand('leekfund-private.viewFundTrend', () => allFundTrend(fundService))
   );
   // 资金流向
   context.subscriptions.push(
-    commands.registerCommand('leek-fund.viewFundFlow', () => fundFlow())
+    commands.registerCommand('leekfund-private.viewFundFlow', () => fundFlow())
   );
   context.subscriptions.push(
-    commands.registerCommand('leek-fund.viewMainFundFlow', () => mainFundFlow())
+    commands.registerCommand('leekfund-private.viewMainFundFlow', () => mainFundFlow())
   );
   // 基金置顶
   context.subscriptions.push(
-    commands.registerCommand('leek-fund.setFundTop', (target) => {
+    commands.registerCommand('leekfund-private.setFundTop', (target) => {
       LeekFundConfig.setFundTopCfg(target.id, () => {
         fundProvider.refresh();
       });
@@ -301,7 +301,7 @@ export function registerViewEvent(
   );
   // 股票置顶
   context.subscriptions.push(
-    commands.registerCommand('leek-fund.setStockTop', (target) => {
+    commands.registerCommand('leekfund-private.setStockTop', (target) => {
       LeekFundConfig.setStockTopCfg(target.id, () => {
         fundProvider.refresh();
       });
@@ -309,7 +309,7 @@ export function registerViewEvent(
   );
   // 股票上移
   context.subscriptions.push(
-    commands.registerCommand('leek-fund.setStockUp', (target) => {
+    commands.registerCommand('leekfund-private.setStockUp', (target) => {
       LeekFundConfig.setStockUpCfg(target.id, () => {
         fundProvider.refresh();
       });
@@ -317,7 +317,7 @@ export function registerViewEvent(
   );
   // 股票下移
   context.subscriptions.push(
-    commands.registerCommand('leek-fund.setStockDown', (target) => {
+    commands.registerCommand('leekfund-private.setStockDown', (target) => {
       LeekFundConfig.setStockDownCfg(target.id, () => {
         fundProvider.refresh();
       });
@@ -325,7 +325,7 @@ export function registerViewEvent(
   );
   // AI分析股票
   context.subscriptions.push(
-    commands.registerCommand('leek-fund.aiStockAnalysis', async (target) => {
+    commands.registerCommand('leekfund-private.aiStockAnalysis', async (target) => {
       const { XuanGuBaoNewsView } = require('./webview/xuangubao-news');
       const xuanGuBaoNewsView = XuanGuBaoNewsView.getInstance();
       const result = await xuanGuBaoNewsView.send_ai_stock_analysis(target);
@@ -349,7 +349,7 @@ export function registerViewEvent(
 
   // 设置基金持仓金额
   context.subscriptions.push(
-    commands.registerCommand('leek-fund.setFundAmount', () => {
+    commands.registerCommand('leekfund-private.setFundAmount', () => {
       if (fundService.fundList.length === 0) {
         window.showWarningMessage('数据刷新中，请重试！');
         return;
@@ -359,7 +359,7 @@ export function registerViewEvent(
   );
   // 设置股票成本价
   context.subscriptions.push(
-    commands.registerCommand('leek-fund.setStockPrice', () => {
+    commands.registerCommand('leekfund-private.setStockPrice', () => {
       if (stockService.stockList.length === 0) {
         window.showWarningMessage('数据刷新中，请重试！');
         return;
@@ -368,7 +368,7 @@ export function registerViewEvent(
     })
   );
   context.subscriptions.push(
-    commands.registerCommand('leek-fund.stockTrendPic', (target) => {
+    commands.registerCommand('leekfund-private.stockTrendPic', (target) => {
       const { code, name, type, symbol } = target.info;
       stockTrendPic(code, name, `${type}${symbol}`);
     })
@@ -378,12 +378,12 @@ export function registerViewEvent(
    * News command
    */
   context.subscriptions.push(
-    commands.registerCommand('leek-fund.newItemClick', (userName, userId) => {
+    commands.registerCommand('leekfund-private.newItemClick', (userName, userId) => {
       openNews(newsService, userId, userName);
     })
   );
   context.subscriptions.push(
-    commands.registerCommand('leek-fund.viewUserTimeline', (target) => {
+    commands.registerCommand('leekfund-private.viewUserTimeline', (target) => {
       const userName = target.label;
       const userId = target.id;
       openNews(newsService, userId, userName, true);
@@ -391,7 +391,7 @@ export function registerViewEvent(
   );
 
   context.subscriptions.push(
-    commands.registerCommand('leek-fund.addNews', () => {
+    commands.registerCommand('leekfund-private.addNews', () => {
       window
         .showInputBox({ placeHolder: '请输入雪球用户ID（进入用户首页复制最后的数字串）' })
         .then(async (id) => {
@@ -419,7 +419,7 @@ export function registerViewEvent(
   );
 
   context.subscriptions.push(
-    commands.registerCommand('leek-fund.deleteUser', (target) => {
+    commands.registerCommand('leekfund-private.deleteUser', (target) => {
       const newsUserIds = LeekFundConfig.getConfig('leek-fund.newsUserIds') || [];
       const newIds = newsUserIds.filter((id: string) => id !== target.id);
       LeekFundConfig.setConfig('leek-fund.newsUserIds', newIds).then(() => {
@@ -429,7 +429,7 @@ export function registerViewEvent(
   );
 
   context.subscriptions.push(
-    commands.registerCommand('leek-fund.setXueqiuCookie', () => {
+    commands.registerCommand('leekfund-private.setXueqiuCookie', () => {
       window
         .showInputBox({
           placeHolder:
@@ -451,14 +451,14 @@ export function registerViewEvent(
    * Binance command
    */
   context.subscriptions.push(
-    commands.registerCommand('leek-fund.refreshBinance', () => {
+    commands.registerCommand('leekfund-private.refreshBinance', () => {
       binanceProvider?.refresh();
     })
   );
 
   /* 添加交易对 */
   context.subscriptions.push(
-    commands.registerCommand('leek-fund.addBinancePair', async () => {
+    commands.registerCommand('leekfund-private.addBinancePair', async () => {
       const pairsList = await binanceService.getParis();
       window.showQuickPick(pairsList, { placeHolder: '请输入交易对' }).then((pair) => {
         if (!pair) return;
@@ -469,7 +469,7 @@ export function registerViewEvent(
 
   /* 删除交易对 */
   context.subscriptions.push(
-    commands.registerCommand('leek-fund.deletePair', (target) => {
+    commands.registerCommand('leekfund-private.deletePair', (target) => {
       LeekFundConfig.removeBinanceCfg(target.id, () => {
         binanceProvider?.refresh();
       });
@@ -478,7 +478,7 @@ export function registerViewEvent(
 
   /* 交易对置顶 */
   context.subscriptions.push(
-    commands.registerCommand('leek-fund.setPairTop', (target) => {
+    commands.registerCommand('leekfund-private.setPairTop', (target) => {
       LeekFundConfig.setBinanceTopCfg(target.id, () => {
         binanceProvider?.refresh();
       });
@@ -487,21 +487,21 @@ export function registerViewEvent(
 
   /* 排序 */
   context.subscriptions.push(
-    commands.registerCommand('leek-fund.binanceSort', () => {
+    commands.registerCommand('leekfund-private.binanceSort', () => {
       binanceProvider.changeOrder();
     })
   );
 
   /* 点击交易对 */
   context.subscriptions.push(
-    commands.registerCommand('leek-fund.binanceItemClick', (code, name) => binanceTrend(name))
+    commands.registerCommand('leekfund-private.binanceItemClick', (code, name) => binanceTrend(name))
   );
 
   /**
    * Forex command
    */
   context.subscriptions.push(
-    commands.registerCommand('leek-fund.refreshForex', () => {
+    commands.registerCommand('leekfund-private.refreshForex', () => {
       forexProvider.refresh();
     })
   );
@@ -510,7 +510,7 @@ export function registerViewEvent(
    * Settings command
    */
   context.subscriptions.push(
-    commands.registerCommand('leek-fund.hideText', () => {
+    commands.registerCommand('leekfund-private.hideText', () => {
       fundService.toggleLabel();
       stockService.toggleLabel();
       fundProvider.refresh();
@@ -519,7 +519,7 @@ export function registerViewEvent(
   );
 
   context.subscriptions.push(
-    commands.registerCommand('leek-fund.setStockStatusBar', () => {
+    commands.registerCommand('leekfund-private.setStockStatusBar', () => {
       const stockList = stockService.stockList;
       const stockNameList = stockList.map((item: LeekTreeItem) => {
         return {
@@ -551,7 +551,7 @@ export function registerViewEvent(
   );
 
   context.subscriptions.push(
-    commands.registerCommand('leek-fund.customSetting', () => {
+    commands.registerCommand('leekfund-private.customSetting', () => {
       const colorList = colorOptionList();
 
       window
@@ -629,15 +629,15 @@ export function registerViewEvent(
               });
           } else if (type === 'statusbar-stock') {
             // 状态栏股票设置
-            commands.executeCommand('leek-fund.setStockStatusBar');
+            commands.executeCommand('leekfund-private.setStockStatusBar');
           } else if (type === 'toggle-status-bar') {
-            commands.executeCommand('leek-fund.toggleStatusBarVisibility');
+            commands.executeCommand('leekfund-private.toggleStatusBarVisibility');
           } else if (type === 'toggle-fund-bar') {
-            commands.executeCommand('leek-fund.toggleFundBarVisibility');
+            commands.executeCommand('leekfund-private.toggleFundBarVisibility');
           } else if (type === 'toggle-stock-bar') {
-            commands.executeCommand('leek-fund.toggleStockBarVisibility');
+            commands.executeCommand('leekfund-private.toggleStockBarVisibility');
           } else if (type === 'toggle-status-bar-icon') {
-            commands.executeCommand('leek-fund.toggleStatusBarIconVisibility');
+            commands.executeCommand('leekfund-private.toggleStatusBarIconVisibility');
           } else if (type === 'icontype') {
             // 基金&股票涨跌图标
             window
@@ -690,38 +690,38 @@ export function registerViewEvent(
             LeekFundConfig.setConfig('leek-fund.showEarnings', newValue);
             globalState.showEarnings = newValue;
           } else if (type === 'hideText') {
-            commands.executeCommand('leek-fund.hideText');
+            commands.executeCommand('leekfund-private.hideText');
           } else if (type === 'remindSwitch') {
-            commands.executeCommand('leek-fund.toggleRemindSwitch');
+            commands.executeCommand('leekfund-private.toggleRemindSwitch');
           } else if (type === 'kLineChartSwitch') {
-            commands.executeCommand('leek-fund.toggleKLineChartSwitch');
+            commands.executeCommand('leekfund-private.toggleKLineChartSwitch');
           } else if (type === 'stockHeldTipShow') {
-            commands.executeCommand('leek-fund.toggleStockHeldTipShow');
+            commands.executeCommand('leekfund-private.toggleStockHeldTipShow');
           } else if (type === 'exportSettings') {
-            commands.executeCommand('leek-fund.exportSettings');
+            commands.executeCommand('leekfund-private.exportSettings');
           } else if (type === 'importSettings') {
-            commands.executeCommand('leek-fund.importSettings');
+            commands.executeCommand('leekfund-private.importSettings');
           }
         });
     })
   );
 
   context.subscriptions.push(
-    commands.registerCommand('leek-fund.openConfigPage', () => {
+    commands.registerCommand('leekfund-private.openConfigPage', () => {
       commands.executeCommand('workbench.action.openSettings', '@ext:leekfund-private.leek-fund-private');
     })
   );
 
-  context.subscriptions.push(commands.registerCommand('leek-fund.donate', () => donate(context)));
-  context.subscriptions.push(commands.registerCommand('leek-fund.tucaoForum', () => tucaoForum()));
+  context.subscriptions.push(commands.registerCommand('leekfund-private.donate', () => donate(context)));
+  context.subscriptions.push(commands.registerCommand('leekfund-private.tucaoForum', () => tucaoForum()));
 
   // 选股风向标
   context.subscriptions.push(
-    commands.registerCommand('leek-fund.stockWindVane', () => stockWindVane())
+    commands.registerCommand('leekfund-private.stockWindVane', () => stockWindVane())
   );
 
   context.subscriptions.push(
-    commands.registerCommand('leek-fund.toggleRemindSwitch', (on?: number) => {
+    commands.registerCommand('leekfund-private.toggleRemindSwitch', (on?: number) => {
       const newValue = on !== undefined ? (on ? 1 : 0) : globalState.remindSwitch === 1 ? 0 : 1;
       LeekFundConfig.setConfig('leek-fund.stockRemindSwitch', newValue);
       globalState.remindSwitch = newValue;
@@ -729,7 +729,7 @@ export function registerViewEvent(
   );
 
   context.subscriptions.push(
-    commands.registerCommand('leek-fund.toggleKLineChartSwitch', (on?: number) => {
+    commands.registerCommand('leekfund-private.toggleKLineChartSwitch', (on?: number) => {
       const newValue = on !== undefined ? (on ? 1 : 0) : globalState.kLineChartSwitch === 1 ? 0 : 1;
       LeekFundConfig.setConfig('leek-fund.stockKLineChartSwitch', newValue);
       globalState.kLineChartSwitch = newValue;
@@ -737,7 +737,7 @@ export function registerViewEvent(
   );
 
   context.subscriptions.push(
-    commands.registerCommand('leek-fund.toggleStockHeldTipShow', () => {
+    commands.registerCommand('leekfund-private.toggleStockHeldTipShow', () => {
       const newValue = !globalState.stockHeldTipShow;
       LeekFundConfig.setConfig('leek-fund.stockHeldTipShow', newValue);
       globalState.stockHeldTipShow = newValue;
@@ -745,7 +745,7 @@ export function registerViewEvent(
   );
 
   context.subscriptions.push(
-    commands.registerCommand('leek-fund.changeStatusBarItem', (stockId) => {
+    commands.registerCommand('leekfund-private.changeStatusBarItem', (stockId) => {
       const stockList = stockService.stockList;
       const stockNameList = stockList
         .filter((stock) => stock.id !== stockId)
@@ -793,7 +793,7 @@ export function registerViewEvent(
   );
 
   context.subscriptions.push(
-    commands.registerCommand('leek-fund.immersiveBackground', (isChecked: boolean) => {
+    commands.registerCommand('leekfund-private.immersiveBackground', (isChecked: boolean) => {
       LeekFundConfig.setConfig('leek-fund.immersiveBackground', isChecked);
       globalState.immersiveBackground = isChecked;
     })
@@ -801,7 +801,7 @@ export function registerViewEvent(
 
   // Settings Import/Export Commands
   context.subscriptions.push(
-    commands.registerCommand('leek-fund.exportSettings', async () => {
+    commands.registerCommand('leekfund-private.exportSettings', async () => {
       try {
         const workspaceConfig = workspace.getConfiguration();
         const allSettings: any = {};
@@ -872,7 +872,7 @@ export function registerViewEvent(
   );
 
   context.subscriptions.push(
-    commands.registerCommand('leek-fund.importSettings', async () => {
+    commands.registerCommand('leekfund-private.importSettings', async () => {
       try {
         // Show open dialog
         const uris = await window.showOpenDialog({
@@ -947,8 +947,8 @@ export function registerViewEvent(
           );
 
           // Refresh the extension state
-          commands.executeCommand('leek-fund.refreshFund');
-          commands.executeCommand('leek-fund.refreshStock');
+          commands.executeCommand('leekfund-private.refreshFund');
+          commands.executeCommand('leekfund-private.refreshStock');
         } else {
           window.showErrorMessage('导入设置失败');
         }
@@ -961,14 +961,14 @@ export function registerViewEvent(
 
   // 选股宝快讯命令
   context.subscriptions.push(
-    commands.registerCommand('leek-fund.xuangubaoNews', () => {
+    commands.registerCommand('leekfund-private.xuangubaoNews', () => {
       const { XuanGuBaoNewsView } = require('./webview/xuangubao-news');
       XuanGuBaoNewsView.getInstance().show();
     })
   );
   // 设置个股 AI 分析历史长度（A 股 / 港股均生效）
   context.subscriptions.push(
-    commands.registerCommand('leek-fund.setAiStockHistoryRange', async () => {
+    commands.registerCommand('leekfund-private.setAiStockHistoryRange', async () => {
       const QuickPickItems = [
         { label: '1年', description: '1y', picked: false },
         { label: '6个月', description: '6m', picked: false },
@@ -989,7 +989,7 @@ export function registerViewEvent(
   );
   // AI 配置管理
   context.subscriptions.push(
-    commands.registerCommand('leek-fund.openAiConfig', () => {
+    commands.registerCommand('leekfund-private.openAiConfig', () => {
       AiConfigView.getInstance().show();
     })
   );
@@ -998,22 +998,22 @@ export function registerViewEvent(
 
 export function registerCommandPaletteEvent(context: ExtensionContext, statusbar: StatusBar) {
   context.subscriptions.push(
-    commands.registerCommand('leek-fund.toggleStatusBarIconVisibility', () => {
+    commands.registerCommand('leekfund-private.toggleStatusBarIconVisibility', () => {
       statusbar.toggleStatusBarIconVisibility();
     })
   );
   context.subscriptions.push(
-    commands.registerCommand('leek-fund.toggleStatusBarVisibility', () => {
+    commands.registerCommand('leekfund-private.toggleStatusBarVisibility', () => {
       statusbar.toggleVisibility();
     })
   );
   context.subscriptions.push(
-    commands.registerCommand('leek-fund.toggleFundBarVisibility', () => {
+    commands.registerCommand('leekfund-private.toggleFundBarVisibility', () => {
       statusbar.toggleFundBarVisibility();
     })
   );
   context.subscriptions.push(
-    commands.registerCommand('leek-fund.toggleStockBarVisibility', () => {
+    commands.registerCommand('leekfund-private.toggleStockBarVisibility', () => {
       statusbar.toggleStockBarVisibility();
     })
   );

@@ -24,54 +24,54 @@
   ],
   "activationEvents": [
     "onStartupFinished",
-    "onCommand:leek-fund.refreshStock",
-    "onCommand:leek-fund.stockWindVane",
-    "onCommand:leek-fund.refreshFund",
-    "onView:leekFundView.fund",
-    "onView:leekFundView.stock",
-    "onView:leekFundView.news",
-    "onView:leekFundView.binance",
-    "onView:leekFundView.forex",
-    "onView:leekFundView.settings",
-    "onCommand:leek-fund.toggleStatusBarIconVisibility"
+    "onCommand:leekfund-private.refreshStock",
+    "onCommand:leekfund-private.stockWindVane",
+    "onCommand:leekfund-private.refreshFund",
+    "onView:leekFundPrivateView.fund",
+    "onView:leekFundPrivateView.stock",
+    "onView:leekFundPrivateView.news",
+    "onView:leekFundPrivateView.binance",
+    "onView:leekFundPrivateView.forex",
+    "onView:leekFundPrivateView.settings",
+    "onCommand:leekfund-private.toggleStatusBarIconVisibility"
   ],
   "main": "./out/extension.js",
   "contributes": {
     "viewsContainers": {
       "activitybar": [
         {
-          "id": "leekFundMenu",
-          "title": "LeekFund",
+          "id": "leekFundMenuPrivate",
+          "title": "LeekFund Private",
           "icon": "resources/leekfund.svg"
         }
       ]
     },
     "views": {
-      "leekFundMenu": [
+      "leekFundPrivateMenu": [
         {
-          "id": "leekFundView.fund",
+          "id": "leekFundPrivateView.fund",
           "name": "Fund"
         },
         {
-          "id": "leekFundView.stock",
+          "id": "leekFundPrivateView.stock",
           "name": "Stock"
         },
         {
-          "id": "leekFundView.news",
+          "id": "leekFundPrivateView.news",
           "name": "XueQiu News"
         },
         {
-          "id": "leekFundView.binance",
+          "id": "leekFundPrivateView.binance",
           "name": "Binance",
           "visibility": "hidden"
         },
         {
-          "id": "leekFundView.forex",
+          "id": "leekFundPrivateView.forex",
           "name": "Forex",
           "visibility": "hidden"
         },
         {
-          "id": "leekFundView.settings",
+          "id": "leekFundPrivateView.settings",
           "visibility": "visible",
           "name": "Settings"
         }
@@ -79,12 +79,12 @@
     },
     "commands": [
       {
-        "command": "leek-fund.openAiConfig",
+        "command": "leekfund-private.openAiConfig",
         "title": "Leek: 打开 AI 配置管理",
         "icon": "$(gear)"
       },
       {
-        "command": "leek-fund.viewFundRank",
+        "command": "leekfund-private.viewFundRank",
         "title": "基金排行榜",
         "icon": {
           "light": "resources/light/rank.svg",
@@ -92,7 +92,7 @@
         }
       },
       {
-        "command": "leek-fund.viewFundTrend",
+        "command": "leekfund-private.viewFundTrend",
         "title": "基金走势一览",
         "icon": {
           "light": "resources/light/trend.svg",
@@ -100,7 +100,7 @@
         }
       },
       {
-        "command": "leek-fund.sortFund",
+        "command": "leekfund-private.sortFund",
         "title": "升序/降序/不排序",
         "icon": {
           "light": "resources/light/sort.svg",
@@ -108,7 +108,7 @@
         }
       },
       {
-        "command": "leek-fund.sortAmountFund",
+        "command": "leekfund-private.sortAmountFund",
         "title": "持仓金额升序/降序",
         "icon": {
           "light": "resources/light/amount-sort.svg",
@@ -116,17 +116,17 @@
         }
       },
       {
-        "command": "leek-fund.addFund",
+        "command": "leekfund-private.addFund",
         "title": "添加基金",
         "icon": "$(add)"
       },
       {
-        "command": "leek-fund.addFundGroup",
+        "command": "leekfund-private.addFundGroup",
         "title": "添加分组",
         "icon": "$(diff-added)"
       },
       {
-        "command": "leek-fund.setFundAmount",
+        "command": "leekfund-private.setFundAmount",
         "title": "设置基金持仓金额",
         "icon": {
           "light": "resources/light/amount.svg",
@@ -134,7 +134,7 @@
         }
       },
       {
-        "command": "leek-fund.setFundTop",
+        "command": "leekfund-private.setFundTop",
         "title": "基金置顶",
         "icon": {
           "light": "resources/light/top.svg",
@@ -142,32 +142,32 @@
         }
       },
       {
-        "command": "leek-fund.deleteFund",
+        "command": "leekfund-private.deleteFund",
         "title": "删除基金"
       },
       {
-        "command": "leek-fund.viewFundHistory",
+        "command": "leekfund-private.viewFundHistory",
         "title": "历史净值"
       },
       {
-        "command": "leek-fund.viewFundPosition",
+        "command": "leekfund-private.viewFundPosition",
         "title": "持仓信息"
       },
       {
-        "command": "leek-fund.removeFundGroup",
+        "command": "leekfund-private.removeFundGroup",
         "title": "删除分组"
       },
       {
-        "command": "leek-fund.renameFundGroup",
+        "command": "leekfund-private.renameFundGroup",
         "title": "修改分组名称"
       },
       {
-        "command": "leek-fund.refreshFund",
+        "command": "leekfund-private.refreshFund",
         "title": "刷新数据",
         "icon": "$(refresh)"
       },
       {
-        "command": "leek-fund.sortStock",
+        "command": "leekfund-private.sortStock",
         "title": "升序/降序/不排序",
         "icon": {
           "light": "resources/light/sort.svg",
@@ -175,12 +175,12 @@
         }
       },
       {
-        "command": "leek-fund.addStock",
+        "command": "leekfund-private.addStock",
         "title": "添加股票",
         "icon": "$(add)"
       },
       {
-        "command": "leek-fund.setStockPrice",
+        "command": "leekfund-private.setStockPrice",
         "title": "设置股票成本价",
         "icon": {
           "light": "resources/light/amount.svg",
@@ -188,17 +188,17 @@
         }
       },
       {
-        "command": "leek-fund.leekCenterView",
+        "command": "leekfund-private.leekCenterView",
         "title": "韭菜中心",
         "icon": "$(home)"
       },
       {
-        "command": "leek-fund.refreshStock",
+        "command": "leekfund-private.refreshStock",
         "title": "刷新数据",
         "icon": "$(refresh)"
       },
       {
-        "command": "leek-fund.setStockTop",
+        "command": "leekfund-private.setStockTop",
         "title": "股票置顶",
         "icon": {
           "light": "resources/light/top.svg",
@@ -206,34 +206,34 @@
         }
       },
       {
-        "command": "leek-fund.setStockUp",
+        "command": "leekfund-private.setStockUp",
         "title": "股票上移",
         "icon": "$(arrow-up)"
       },
       {
-        "command": "leek-fund.setStockDown",
+        "command": "leekfund-private.setStockDown",
         "title": "股票下移",
         "icon": "$(arrow-down)"
       },
       {
-        "command": "leek-fund.deleteStock",
+        "command": "leekfund-private.deleteStock",
         "title": "删除股票"
       },
       {
-        "command": "leek-fund.aiStockAnalysis",
+        "command": "leekfund-private.aiStockAnalysis",
         "title": "AI分析股票（A股搜狐/港股腾讯 前复权日线，含快讯与韭研）",
         "icon": "$(lightbulb)"
       },
       {
-        "command": "leek-fund.addStockToBar",
+        "command": "leekfund-private.addStockToBar",
         "title": "添加至状态栏"
       },
       {
-        "command": "leek-fund.stockTrendPic",
+        "command": "leekfund-private.stockTrendPic",
         "title": "股票走势（图片版）"
       },
       {
-        "command": "leek-fund.viewFundFlow",
+        "command": "leekfund-private.viewFundFlow",
         "title": "资金流向",
         "icon": {
           "light": "resources/light/flow.svg",
@@ -241,12 +241,12 @@
         }
       },
       {
-        "command": "leek-fund.refreshFollow",
+        "command": "leekfund-private.refreshFollow",
         "title": "刷新关注列表",
         "icon": "$(refresh)"
       },
       {
-        "command": "leek-fund.toggleFlashNews",
+        "command": "leekfund-private.toggleFlashNews",
         "title": "启用/关闭 OUTPUT Flash News",
         "icon": {
           "light": "resources/light/news.svg",
@@ -254,34 +254,34 @@
         }
       },
       {
-        "command": "leek-fund.addNews",
+        "command": "leekfund-private.addNews",
         "title": "添加关注雪球用户",
         "icon": "$(add)"
       },
       {
-        "command": "leek-fund.viewUserTimeline",
+        "command": "leekfund-private.viewUserTimeline",
         "title": "查看动态（无头像）"
       },
       {
-        "command": "leek-fund.deleteUser",
+        "command": "leekfund-private.deleteUser",
         "title": "取消关注"
       },
       {
-        "command": "leek-fund.addBinancePair",
+        "command": "leekfund-private.addBinancePair",
         "title": "添加交易对",
         "icon": "$(add)"
       },
       {
-        "command": "leek-fund.deletePair",
+        "command": "leekfund-private.deletePair",
         "title": "删除交易对"
       },
       {
-        "command": "leek-fund.refreshBinance",
+        "command": "leekfund-private.refreshBinance",
         "title": "刷新数据",
         "icon": "$(refresh)"
       },
       {
-        "command": "leek-fund.setPairTop",
+        "command": "leekfund-private.setPairTop",
         "title": "交易对置顶",
         "icon": {
           "light": "resources/light/top.svg",
@@ -289,28 +289,28 @@
         }
       },
       {
-        "command": "leek-fund.refreshForex",
+        "command": "leekfund-private.refreshForex",
         "title": "刷新数据",
         "icon": "$(refresh)"
       },
       {
-        "command": "leek-fund.toggleStatusBarVisibility",
+        "command": "leekfund-private.toggleStatusBarVisibility",
         "title": "LeekFund: Toggle Status Bar Visibility"
       },
       {
-        "command": "leek-fund.toggleStatusBarIconVisibility",
+        "command": "leekfund-private.toggleStatusBarIconVisibility",
         "title": "LeekFund: Toggle Status Bar Icon Visibility"
       },
       {
-        "command": "leek-fund.toggleFundBarVisibility",
+        "command": "leekfund-private.toggleFundBarVisibility",
         "title": "LeekFund: Toggle Fund Bar Visibility"
       },
       {
-        "command": "leek-fund.toggleStockBarVisibility",
+        "command": "leekfund-private.toggleStockBarVisibility",
         "title": "LeekFund: Toggle Stock Bar Visibility"
       },
       {
-        "command": "leek-fund.binanceSort",
+        "command": "leekfund-private.binanceSort",
         "title": "升序/降序/不排序",
         "icon": {
           "light": "resources/light/sort.svg",
@@ -318,7 +318,7 @@
         }
       },
       {
-        "command": "leek-fund.xuangubaoNews",
+        "command": "leekfund-private.xuangubaoNews",
         "title": "选股宝快讯",
         "icon": {
           "light": "resources/light/news.svg",
@@ -326,14 +326,14 @@
         }
       },
       {
-        "command": "leek-fund.stockWindVane",
+        "command": "leekfund-private.stockWindVane",
         "title": "选股风向标",
         "icon": "$(graph)"
       }
     ],
     "keybindings": [
       {
-        "command": "leek-fund.toggleStatusBarVisibility",
+        "command": "leekfund-private.toggleStatusBarVisibility",
         "key": "ctrl+alt+t",
         "mac": "cmd+alt+t"
       }
@@ -341,225 +341,225 @@
     "menus": {
       "view/title": [
         {
-          "command": "leek-fund.viewFundTrend",
-          "when": "view == leekFundView.fund",
+          "command": "leekfund-private.viewFundTrend",
+          "when": "view == leekFundPrivateView.fund",
           "group": "navigation"
         },
         {
-          "command": "leek-fund.viewFundRank",
-          "when": "view == leekFundView.fund",
+          "command": "leekfund-private.viewFundRank",
+          "when": "view == leekFundPrivateView.fund",
           "group": "navigation"
         },
         {
-          "command": "leek-fund.refreshFund",
-          "when": "view == leekFundView.fund",
+          "command": "leekfund-private.refreshFund",
+          "when": "view == leekFundPrivateView.fund",
           "group": "navigation"
         },
         {
-          "command": "leek-fund.sortFund",
-          "when": "view == leekFundView.fund",
+          "command": "leekfund-private.sortFund",
+          "when": "view == leekFundPrivateView.fund",
           "group": "navigation"
         },
         {
-          "command": "leek-fund.sortAmountFund",
-          "when": "view == leekFundView.fund",
+          "command": "leekfund-private.sortAmountFund",
+          "when": "view == leekFundPrivateView.fund",
           "group": "navigation"
         },
         {
-          "command": "leek-fund.addFundGroup",
-          "when": "view == leekFundView.fund",
+          "command": "leekfund-private.addFundGroup",
+          "when": "view == leekFundPrivateView.fund",
           "group": "navigation"
         },
         {
-          "command": "leek-fund.setFundAmount",
-          "when": "view == leekFundView.fund",
+          "command": "leekfund-private.setFundAmount",
+          "when": "view == leekFundPrivateView.fund",
           "group": "navigation"
         },
         {
-          "command": "leek-fund.refreshStock",
-          "when": "view == leekFundView.stock",
+          "command": "leekfund-private.refreshStock",
+          "when": "view == leekFundPrivateView.stock",
           "group": "navigation"
         },
         {
-          "command": "leek-fund.sortStock",
-          "when": "view == leekFundView.stock",
+          "command": "leekfund-private.sortStock",
+          "when": "view == leekFundPrivateView.stock",
           "group": "navigation"
         },
         {
-          "command": "leek-fund.addStock",
-          "when": "view == leekFundView.stock",
+          "command": "leekfund-private.addStock",
+          "when": "view == leekFundPrivateView.stock",
           "group": "navigation"
         },
         {
-          "command": "leek-fund.viewFundFlow",
-          "when": "view == leekFundView.stock",
+          "command": "leekfund-private.viewFundFlow",
+          "when": "view == leekFundPrivateView.stock",
           "group": "navigation"
         },
         {
-          "command": "leek-fund.leekCenterView",
-          "when": "view == leekFundView.stock",
+          "command": "leekfund-private.leekCenterView",
+          "when": "view == leekFundPrivateView.stock",
           "group": "navigation"
         },
         {
-          "command": "leek-fund.setStockPrice",
-          "when": "view == leekFundView.stock",
+          "command": "leekfund-private.setStockPrice",
+          "when": "view == leekFundPrivateView.stock",
           "group": "navigation"
         },
         {
-          "command": "leek-fund.refreshFollow",
-          "when": "view == leekFundView.news",
+          "command": "leekfund-private.refreshFollow",
+          "when": "view == leekFundPrivateView.news",
           "group": "navigation"
         },
         {
-          "command": "leek-fund.toggleFlashNews",
-          "when": "view == leekFundView.news",
+          "command": "leekfund-private.toggleFlashNews",
+          "when": "view == leekFundPrivateView.news",
           "group": "navigation"
         },
         {
-          "command": "leek-fund.addNews",
-          "when": "view == leekFundView.news",
+          "command": "leekfund-private.addNews",
+          "when": "view == leekFundPrivateView.news",
           "group": "navigation"
         },
         {
-          "command": "leek-fund.refreshBinance",
-          "when": "view == leekFundView.binance",
+          "command": "leekfund-private.refreshBinance",
+          "when": "view == leekFundPrivateView.binance",
           "group": "navigation"
         },
         {
-          "command": "leek-fund.addBinancePair",
-          "when": "view == leekFundView.binance",
+          "command": "leekfund-private.addBinancePair",
+          "when": "view == leekFundPrivateView.binance",
           "group": "navigation"
         },
         {
-          "command": "leek-fund.binanceSort",
-          "when": "view == leekFundView.binance",
+          "command": "leekfund-private.binanceSort",
+          "when": "view == leekFundPrivateView.binance",
           "group": "navigation"
         },
         {
-          "command": "leek-fund.refreshForex",
-          "when": "view == leekFundView.forex",
+          "command": "leekfund-private.refreshForex",
+          "when": "view == leekFundPrivateView.forex",
           "group": "navigation"
         }
       ],
       "view/item/context": [
         {
-          "command": "leek-fund.viewFundHistory",
-          "when": "view == leekFundView.fund && viewItem != category",
+          "command": "leekfund-private.viewFundHistory",
+          "when": "view == leekFundPrivateView.fund && viewItem != category",
           "group": "group2"
         },
         {
-          "command": "leek-fund.viewFundPosition",
-          "when": "view == leekFundView.fund && viewItem != category",
+          "command": "leekfund-private.viewFundPosition",
+          "when": "view == leekFundPrivateView.fund && viewItem != category",
           "group": "group2"
         },
         {
-          "command": "leek-fund.setFundTop",
-          "when": "view == leekFundView.fund && viewItem != category  && viewItem!=nodata",
+          "command": "leekfund-private.setFundTop",
+          "when": "view == leekFundPrivateView.fund && viewItem != category  && viewItem!=nodata",
           "group": "group1"
         },
         {
-          "command": "leek-fund.setFundTop",
-          "when": "view == leekFundView.fund && viewItem != category  && viewItem!=nodata",
+          "command": "leekfund-private.setFundTop",
+          "when": "view == leekFundPrivateView.fund && viewItem != category  && viewItem!=nodata",
           "group": "inline"
         },
         {
-          "command": "leek-fund.addFund",
-          "when": "view == leekFundView.fund && viewItem == category",
+          "command": "leekfund-private.addFund",
+          "when": "view == leekFundPrivateView.fund && viewItem == category",
           "group": "inline"
         },
         {
-          "command": "leek-fund.deleteFund",
-          "when": "view == leekFundView.fund && viewItem != category",
+          "command": "leekfund-private.deleteFund",
+          "when": "view == leekFundPrivateView.fund && viewItem != category",
           "group": "group4"
         },
         {
-          "command": "leek-fund.removeFundGroup",
-          "when": "view == leekFundView.fund && viewItem == category",
+          "command": "leekfund-private.removeFundGroup",
+          "when": "view == leekFundPrivateView.fund && viewItem == category",
           "group": "group7"
         },
         {
-          "command": "leek-fund.renameFundGroup",
-          "when": "view == leekFundView.fund && viewItem == category",
+          "command": "leekfund-private.renameFundGroup",
+          "when": "view == leekFundPrivateView.fund && viewItem == category",
           "group": "group7"
         },
         {
-          "command": "leek-fund.setStockTop",
-          "when": "view == leekFundView.stock && viewItem != category  && viewItem!=nodata",
+          "command": "leekfund-private.setStockTop",
+          "when": "view == leekFundPrivateView.stock && viewItem != category  && viewItem!=nodata",
           "group": "group1"
         },
         {
-          "command": "leek-fund.setStockUp",
-          "when": "view == leekFundView.stock && viewItem != category  && viewItem!=nodata",
+          "command": "leekfund-private.setStockUp",
+          "when": "view == leekFundPrivateView.stock && viewItem != category  && viewItem!=nodata",
           "group": "group1"
         },
         {
-          "command": "leek-fund.setStockDown",
-          "when": "view == leekFundView.stock && viewItem != category  && viewItem!=nodata",
+          "command": "leekfund-private.setStockDown",
+          "when": "view == leekFundPrivateView.stock && viewItem != category  && viewItem!=nodata",
           "group": "group1"
         },
         {
-          "command": "leek-fund.stockTrendPic",
-          "when": "view == leekFundView.stock  && viewItem != category && viewItem!=nodata",
+          "command": "leekfund-private.stockTrendPic",
+          "when": "view == leekFundPrivateView.stock  && viewItem != category && viewItem!=nodata",
           "group": "group2"
         },
         {
-          "command": "leek-fund.setStockTop",
-          "when": "view == leekFundView.stock && viewItem != category && viewItem!=nodata",
+          "command": "leekfund-private.setStockTop",
+          "when": "view == leekFundPrivateView.stock && viewItem != category && viewItem!=nodata",
           "group": "inline"
         },
         {
-          "command": "leek-fund.setStockUp",
-          "when": "view == leekFundView.stock && viewItem != category && viewItem!=nodata",
+          "command": "leekfund-private.setStockUp",
+          "when": "view == leekFundPrivateView.stock && viewItem != category && viewItem!=nodata",
           "group": "inline"
         },
         {
-          "command": "leek-fund.setStockDown",
-          "when": "view == leekFundView.stock && viewItem != category && viewItem!=nodata",
+          "command": "leekfund-private.setStockDown",
+          "when": "view == leekFundPrivateView.stock && viewItem != category && viewItem!=nodata",
           "group": "inline"
         },
         {
-          "command": "leek-fund.aiStockAnalysis",
-          "when": "view == leekFundView.stock && (viewItem == aStock || viewItem == hkStock)",
+          "command": "leekfund-private.aiStockAnalysis",
+          "when": "view == leekFundPrivateView.stock && (viewItem == aStock || viewItem == hkStock)",
           "group": "inline"
         },
         {
-          "command": "leek-fund.deleteStock",
-          "when": "view == leekFundView.stock  && viewItem != category",
+          "command": "leekfund-private.deleteStock",
+          "when": "view == leekFundPrivateView.stock  && viewItem != category",
           "group": "group5"
         },
         {
-          "command": "leek-fund.addStockToBar",
-          "when": "view == leekFundView.stock  && viewItem != category",
+          "command": "leekfund-private.addStockToBar",
+          "when": "view == leekFundPrivateView.stock  && viewItem != category",
           "group": "group6"
         },
         {
-          "command": "leek-fund.deletePair",
-          "when": "view == leekFundView.binance  && viewItem != category",
+          "command": "leekfund-private.deletePair",
+          "when": "view == leekFundPrivateView.binance  && viewItem != category",
           "group": "group0"
         },
         {
-          "command": "leek-fund.setPairTop",
-          "when": "view == leekFundView.binance",
+          "command": "leekfund-private.setPairTop",
+          "when": "view == leekFundPrivateView.binance",
           "group": "inline"
         },
         {
-          "command": "leek-fund.setPairTop",
-          "when": "view == leekFundView.binance",
+          "command": "leekfund-private.setPairTop",
+          "when": "view == leekFundPrivateView.binance",
           "group": "group1"
         },
         {
-          "command": "leek-fund.viewUserTimeline",
-          "when": "view == leekFundView.news",
+          "command": "leekfund-private.viewUserTimeline",
+          "when": "view == leekFundPrivateView.news",
           "group": "group0"
         },
         {
-          "command": "leek-fund.deleteUser",
-          "when": "view == leekFundView.news",
+          "command": "leekfund-private.deleteUser",
+          "when": "view == leekFundPrivateView.news",
           "group": "group1"
         },
         {
-          "command": "leek-fund.xuangubaoNews",
-          "when": "view == leekFundView.news",
+          "command": "leekfund-private.xuangubaoNews",
+          "when": "view == leekFundPrivateView.news",
           "group": "navigation"
         }
       ]
@@ -806,31 +806,31 @@
     "viewsWelcome": [
       {
         "view": "选股宝快讯、AI助手",
-        "contents": "\n [📰 选股宝快讯、AI助手](command:leek-fund.xuangubaoNews)"
+        "contents": "\n [📰 选股宝快讯、AI助手](command:leekfund-private.xuangubaoNews)"
       },
       {
-        "view": "leekFundView.fund",
+        "view": "leekFundPrivateView.fund",
         "contents": "无数据，请检查网络或添加基金"
       },
       {
-        "view": "leekFundView.stock",
+        "view": "leekFundPrivateView.stock",
         "contents": "无数据，请检查网络或添加股票"
       },
       {
-        "view": "leekFundView.binance",
+        "view": "leekFundPrivateView.binance",
         "contents": "无数据，请检查网络或添加交易对"
       },
       {
-        "view": "leekFundView.forex",
+        "view": "leekFundPrivateView.forex",
         "contents": "无数据，请检查网络"
       },
       {
-        "view": "leekFundView.news",
+        "view": "leekFundPrivateView.news",
         "contents": "无数据，请检查网络或添加关注用户"
       },
       {
-        "view": "leekFundView.settings",
-        "contents": "\n [🏠️ 韭菜中心](command:leek-fund.leekCenterView) \n [🤖️ AI助手配置](command:leek-fund.openAiConfig) \n [🎨个性定制](command:leek-fund.customSetting)\n[💰赞助插件](command:leek-fund.donate)\n[📄使用文档](https://github.com/LeekHub/leek-fund/issues/371)\n[📚投资交流](https://github.com/LeekHub/leek-fund/issues/19)\n源码[Github](https://github.com/LeekHub/leek-fund)"
+        "view": "leekFundPrivateView.settings",
+        "contents": "\n [🏠️ 韭菜中心](command:leekfund-private.leekCenterView) \n [🤖️ AI助手配置](command:leekfund-private.openAiConfig) \n [🎨个性定制](command:leekfund-private.customSetting)\n[💰赞助插件](command:leekfund-private.donate)\n[📄使用文档](https://github.com/LeekHub/leek-fund/issues/371)\n[📚投资交流](https://github.com/LeekHub/leek-fund/issues/19)\n源码[Github](https://github.com/LeekHub/leek-fund)"
       }
     ]
   },

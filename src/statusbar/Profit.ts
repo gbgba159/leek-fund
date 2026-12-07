@@ -35,11 +35,11 @@ export class ProfitStatusBar {
       this.fallColor = LeekFundConfig.getConfig('leek-fund.fallColor');
       this.fundBarItem = window.createStatusBarItem(StatusBarAlignment.Left, 2);
       this.fundBarItem.text = `${PREFIX} --`;
-      this.fundBarItem.command = 'leek-fund.setFundAmount';
+      this.fundBarItem.command = 'leekfund-private.setFundAmount';
       this.fundBarItem.show();
       this.stockBarItem = window.createStatusBarItem(StatusBarAlignment.Left, 3);
       this.stockBarItem.text = `${PREFIX}  --`;
-      this.stockBarItem.command = 'leek-fund.setStockPrice';
+      this.stockBarItem.command = 'leekfund-private.setStockPrice';
       this.stockBarItem.show();
 
       const profitUpdateListener = (data: ProfitStatusBarInfo) => {

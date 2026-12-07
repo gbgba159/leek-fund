@@ -31,7 +31,7 @@ async function setStockPrice(stockService: StockService) {
         window.showErrorMessage('保存失败！');
         return;
       case 'donate':
-        commands.executeCommand('leek-fund.donate');
+        commands.executeCommand('leekfund-private.donate');
         return;
       case 'refresh':
         const list = stockDataHandler(stockService);
