@@ -708,7 +708,7 @@ export function registerViewEvent(
 
   context.subscriptions.push(
     commands.registerCommand('leek-fund.openConfigPage', () => {
-      commands.executeCommand('workbench.action.openSettings', '@ext:giscafer.leek-fund');
+      commands.executeCommand('workbench.action.openSettings', '@ext:leekfund-private.leek-fund-private');
     })
   );
 
