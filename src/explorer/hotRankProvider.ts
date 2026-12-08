@@ -31,6 +31,39 @@ const fmtAmount = (v: any): string => {
   return Number.isFinite(n) ? formatNumber(n, 2) : '-';
 };
 
+/** 东财涨停池 → 板块名 -> 涨停家数（hybk 行业板块名） */
+async function fetchZTCounts(): Promise<Map<string, number>> {
+  const map = new Map<string, number>();
+  try {
+    const d = new Date();
+    const date = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(
+      d.getDate()
+    ).padStart(2, '0')}`;
+    const resp = await Axios.get('https://push2ex.eastmoney.com/getTopicZTPool', {
+      params: {
+        ut: '7eea3edcaed734bea9cbfc24409ed989',
+        dpt: 'wz.ztzt',
+        Pageindex: 0,
+        pagesize: 1000,
+        sort: 'fbt:asc',
+        date,
+      },
+      headers: { ...randHeader(), Referer: 'https://quote.eastmoney.com/' },
+      timeout: 8000,
+    });
+    const pool: Array<any> = resp?.data?.data?.pool || [];
+    pool.forEach((s) => {
+      const bk = s?.hybk;
+      if (bk) {
+        map.set(bk, (map.get(bk) || 0) + 1);
+      }
+    });
+  } catch (err) {
+    console.error('fetchZTCounts error:', err);
+  }
+  return map;
+}
+
 type RankCategory = 'stock' | 'concept' | 'industry';
 
 const CATEGORIES: Array<{ key: RankCategory; name: string }> = [
@@ -143,9 +176,9 @@ export class HotRankProvider implements TreeDataProvider<LeekTreeItem> {
             percent,
             updown: updown ? num2(updown) : '-',
             yestclose: q.yestclose,
-            open: q.open,
-            high: q.high,
-            low: q.low,
+            open: num2(q.open),
+            high: num2(q.high),
+            low: num2(q.low),
             volume: fmtAmount(q.volume),
             amount: fmtAmount(q.amount),
             turnoverRate: turnover.get(code),
@@ -184,7 +217,7 @@ export class HotRankProvider implements TreeDataProvider<LeekTreeItem> {
         all.push(...list);
         if (list.length < 100) break;
       }
-      const items = this.buildBoardItemsFromTencent(all, key);
+      const items = this.buildBoardItemsFromTencent(all, key, await fetchZTCounts());
       if (items.length) {
         return items;
       }
@@ -253,7 +286,11 @@ export class HotRankProvider implements TreeDataProvider<LeekTreeItem> {
 
   /** 概念/行业板块涨跌幅排行：同花顺优先，东财 clist（push2/push2delay 双源）回退 */
   /** 腾讯板块数据 → 行内条目（含换手率/领涨股/市值） */
-  private buildBoardItemsFromTencent(all: Array<any>, key: RankCategory): Array<LeekTreeItem> {
+  private buildBoardItemsFromTencent(
+    all: Array<any>,
+    key: RankCategory,
+    ztCounts: Map<string, number>
+  ): Array<LeekTreeItem> {
     return all
       .filter((b) => b?.name && b?.zdf !== undefined && b?.zdf !== null && b?.zdf !== '-')
       .sort((a, b) => Number(b.zdf) - Number(a.zdf))
@@ -280,7 +317,8 @@ export class HotRankProvider implements TreeDataProvider<LeekTreeItem> {
         );
         treeItem.label = `${String(i + 1).padEnd(3, ' ')}${treeItem.label as string}`;
         const lzg = b.lzg ? `${b.lzg.name}(+${b.lzg.zdf}%)` : '-';
-        treeItem.tooltip = `【板块行情】${name}（${code}）\n涨跌幅：${percent}%\n换手率：${num2(b.hsl)}%   流通市值：${num2(b.ltsz)}亿\n领涨股：${lzg}\n点击打开腾讯行情页`;
+        const ztCount = ztCounts.get(name);
+        treeItem.tooltip = `【板块行情】${name}（${code}）\n涨跌幅：${percent}%\n换手率：${num2(b.hsl)}%   流通市值：${num2(b.ltsz)}亿\n领涨股：${lzg}   涨停：${ztCount !== undefined ? `${ztCount}家` : '-'}\n点击打开腾讯行情页`;
         treeItem.command = {
           title: name,
           command: 'vscode.open',
