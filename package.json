@@ -677,18 +677,6 @@
           "default": 0,
           "description": "筹码分布K线图/常规k线图（1筹码分布K线图，0常规k线图）"
         },
-        "leek-fund.tooltipStyle": {
-          "type": "string",
-          "enum": ["rich", "simple"],
-          "enumDescriptions": ["详细版（行情信息+K线图+MACD/成交额副图+周期切换）", "简略版（纯文字行情信息）"],
-          "default": "rich",
-          "description": "信息浮窗样式（详细版/简略版）"
-        },
-        "leek-fund.klinePeriod": {
-          "type": "string",
-          "default": "min",
-          "description": "信息浮窗K线周期（min/5/10/30/d/w/m/y，浮窗内链接可切换）"
-        },
         "leek-fund.labelFormat": {
           "type": "object",
           "default": {

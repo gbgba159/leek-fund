@@ -6,7 +6,6 @@ import { DEFAULT_LABEL_FORMAT } from '../shared/constant';
 import { LeekFundConfig } from '../shared/leekConfig';
 import { LeekTreeItem } from '../shared/leekTreeItem';
 import { events, formatLabelString } from '../shared/utils';
-import { buildRichTooltipMarkdown, KlinePeriod, refreshTooltipChart } from '../utils/kline';
 
 export class StatusBar {
   private stockService: StockService;
@@ -191,25 +190,14 @@ export class StatusBar {
       command: 'leekfund-private.changeStatusBarItem',
       arguments: [item.id],
     };
-    if (
-      LeekFundConfig.getConfig('leek-fund.tooltipStyle', 'rich') === 'rich' &&
-      /^(sh|sz|bj|hk|bk)/i.test(code)
-    ) {
-      // 详细版悬浮：行情信息 + K线图(MA/MACD/成交额) + 周期切换链接
-      const period = LeekFundConfig.getConfig('leek-fund.klinePeriod', 'min') as KlinePeriod;
-      stockBarItem.tooltip = buildRichTooltipMarkdown(item.info, period);
-      void refreshTooltipChart((md) => {
-        stockBarItem.tooltip = md;
-      }, item.info, period);
-    } else {
-      stockBarItem.tooltip = `「今日行情」 ${
-        item.info?.name ?? '今日行情'
-      }（${code}）\n涨跌：${updown}   百分：${percent}%\n最高：${high}   最低：${low}\n今开：${open}   昨收：${yestclose}\n${afterText}${heldText}成交额：${
-        amount
-      }${turnoverRate ? `   换手率：${turnoverRate}%` : ''}\n更新时间：${
-        item.info?.time
-      }`;
-    }
+
+    stockBarItem.tooltip = `「今日行情」 ${
+      item.info?.name ?? '今日行情'
+    }（${code}）\n涨跌：${updown}   百分：${percent}%\n最高：${high}   最低：${low}\n今开：${open}   昨收：${yestclose}\n${afterText}${heldText}成交额：${
+      amount
+    }${turnoverRate ? `   换手率：${turnoverRate}%` : ''}\n更新时间：${
+      item.info?.time
+    }`;
 
     stockBarItem.show();
     return stockBarItem;

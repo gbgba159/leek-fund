@@ -10,11 +10,9 @@ import {
   Uri,
 } from 'vscode';
 import { LeekTreeItem } from '../shared/leekTreeItem';
-import { LeekFundConfig } from '../shared/leekConfig';
 import { defaultFundInfo, TreeItemType } from '../shared/typed';
 import { formatNumber, randHeader } from '../shared/utils';
 import { fetchTurnoverRates } from '../utils/turnover';
-import { buildRichTooltipMarkdown, KlinePeriod, refreshTooltipChart } from '../utils/kline';
 
 const RANK_API = 'https://emappdata.eastmoney.com/stockrank/getAllCurrentList';
 const SINA_HQ = 'https://hq.sinajs.cn/list=';
@@ -255,24 +253,8 @@ export class HotRankProvider implements TreeDataProvider<LeekTreeItem> {
           },
           this.context
         );
-        // 板块行：覆盖 tooltip（详细版含K线图）与点击行为（打开东财板块行情页）
-        if (LeekFundConfig.getConfig('leek-fund.tooltipStyle', 'rich') === 'rich') {
-          const period = LeekFundConfig.getConfig('leek-fund.klinePeriod', 'min') as KlinePeriod;
-          const boardInfo: any = {
-            code: item.f12,
-            name: item.f14,
-            price: item.f2,
-            percent,
-            f104: item.f104,
-            f105: item.f105,
-          };
-          treeItem.tooltip = buildRichTooltipMarkdown(boardInfo, period);
-          void refreshTooltipChart((md) => {
-            treeItem.tooltip = md;
-          }, boardInfo, period);
-        } else {
-          treeItem.tooltip = `【板块行情】${item.f14}（${item.f12}）\n涨跌幅：${percent}%\n上涨：${item.f104 ?? '-'}家   下跌：${item.f105 ?? '-'}家\n点击打开东方财富板块行情页`;
-        }
+        // 板块行：覆盖 tooltip 与点击行为（打开东财板块行情页）
+        treeItem.tooltip = `【板块行情】${item.f14}（${item.f12}）\n涨跌幅：${percent}%\n上涨：${item.f104 ?? '-'}家   下跌：${item.f105 ?? '-'}家\n点击打开东方财富板块行情页`;
         treeItem.command = {
           title: item.f14,
           command: 'vscode.open',
