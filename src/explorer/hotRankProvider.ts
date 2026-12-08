@@ -155,8 +155,69 @@ export class HotRankProvider implements TreeDataProvider<LeekTreeItem> {
       .filter(Boolean) as Array<LeekTreeItem>;
   }
 
-  /** 概念/行业板块涨跌幅排行（东财 clist） */
+  /** 概念/行业板块涨跌幅排行：同花顺优先，失败回退东财 clist */
   private async fetchBoards(type: string, key: RankCategory): Promise<Array<LeekTreeItem>> {
+    try {
+      // 同花顺 blockrank：48=行业，1975=概念
+      const cate = key === 'concept' ? '1975' : '48';
+      const resp = await Axios.get(
+        `https://d.10jqka.com.cn/v4/blockrank/${cate}/199112/d1000/order/desc/ajax/1/free/1/`,
+        { headers: { ...randHeader(), Referer: 'http://q.10jqka.com.cn/' } }
+      );
+      let text: string = typeof resp.data === 'string' ? resp.data : JSON.stringify(resp.data);
+      // 兼容 /*<script>*/(json) 包装
+      const wrapped = text.match(/\((\{[\s\S]*\})\)/);
+      if (wrapped) text = wrapped[1];
+      const json = JSON.parse(text);
+      const list: Array<any> = json?.data?.list || [];
+      const items = list
+        .slice(0, 50)
+        .map((b: any, i: number) => {
+          const code = String(b.code ?? '');
+          const name = String(b.name ?? '');
+          if (!code || !name) return undefined;
+          const percent = String(b.pl ?? b.zdf ?? '0');
+          const treeItem = new LeekTreeItem(
+            {
+              id: `hotrank_ths_${code}`,
+              code,
+              name,
+              price: b.price ?? '',
+              percent,
+              showLabel: true,
+              isStock: true,
+              type: 'ths',
+              symbol: code,
+              contextValue: 'hotRankBoard',
+              _itemType: TreeItemType.STOCK,
+            },
+            undefined
+          );
+          treeItem.label = `${String(i + 1).padEnd(3, ' ')}${treeItem.label as string}`;
+          treeItem.tooltip = `【板块行情】${name}（${code}）\n涨跌幅：${percent}%\n数据来源：同花顺\n点击打开同花顺板块行情页`;
+          treeItem.command = {
+            title: name,
+            command: 'vscode.open',
+            arguments: [
+              Uri.parse(
+                key === 'concept'
+                  ? `http://q.10jqka.com.cn/gn/detail/code/${code}/`
+                  : `http://q.10jqka.com.cn/thshy/detail/code/${code}/`
+              ),
+            ],
+          };
+          return treeItem;
+        })
+        .filter(Boolean) as Array<LeekTreeItem>;
+      if (items.length) return items;
+    } catch (err) {
+      console.error('fetch boards from 10jqka error:', err);
+    }
+    return this.fetchBoardsEM(type, key);
+  }
+
+  /** 东财 clist 回退（含K线浮窗） */
+  private async fetchBoardsEM(type: string, key: RankCategory): Promise<Array<LeekTreeItem>> {
     const resp = await Axios.get(BOARD_API, {
       params: {
         pn: 1,

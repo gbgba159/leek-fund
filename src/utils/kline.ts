@@ -144,7 +144,7 @@ async function fetchKlineT(code: string, period: KlinePeriod, lmt = 90): Promise
       params: { param: `${code},${p},,,${lmt},qfq` },
       headers: randHeader(),
     });
-    const rows = resp?.data?.data?.[code]?.[p] || [];
+    const rows = resp?.data?.data?.[code]?.[p] || resp?.data?.data?.[code]?.[`qfq${p}`] || [];
     const bars = rows
       .map((row: Array<any>) => {
         const o = Number(row[1]);
@@ -257,9 +257,14 @@ export async function getKlineSvg(code: string, period: KlinePeriod, yestclose?:
   }
   const data = await fetchKline(code, period, yestclose);
   if (!data) return undefined;
-  const svg = renderKlineSvg(data);
-  if (svg) svgCache.set(cacheKey, { ts: Date.now(), svg });
-  return svg || undefined;
+  try {
+    const svg = renderKlineSvg(data);
+    if (svg) svgCache.set(cacheKey, { ts: Date.now(), svg });
+    return svg || undefined;
+  } catch (err) {
+    Log.error(`renderKlineSvg ${code} ${period} error: ${err}`);
+    return undefined;
+  }
 }
 
 function svgDataUri(svg: string): string {
@@ -279,7 +284,8 @@ export function buildRichTooltipMarkdown(
   info: any,
   current: KlinePeriod,
   svg?: string,
-  loading = true
+  loading = true,
+  noChart = false
 ): MarkdownString {
   const code: string = info.code || '';
   const md = new MarkdownString();
@@ -292,7 +298,9 @@ export function buildRichTooltipMarkdown(
   if (info.heldAmount) lines.push(`成本：${info.heldPrice}   持仓：${info.heldAmount}`);
   if (info.f104 !== undefined) lines.push(`上涨：${info.f104}家   下跌：${info.f105}家`);
   lines.push('---');
-  if (svg) {
+  if (noChart) {
+    lines.push('_板块排行不支持K线图，点击条目查看板块行情页_');
+  } else if (svg) {
     lines.push(`![kline](${svgDataUri(svg)})`);
   } else {
     lines.push(loading ? '_K线图加载中，重新悬浮即可显示…_' : '_K线数据加载失败_');

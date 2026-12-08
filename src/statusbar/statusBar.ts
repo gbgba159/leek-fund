@@ -197,9 +197,9 @@ export class StatusBar {
     ) {
       // 详细版悬浮：行情信息 + K线图(MA/MACD/成交额) + 周期切换链接
       const period = LeekFundConfig.getConfig('leek-fund.klinePeriod', 'min') as KlinePeriod;
-      item.tooltip = buildRichTooltipMarkdown(item.info, period);
+      stockBarItem.tooltip = buildRichTooltipMarkdown(item.info, period);
       void refreshTooltipChart((md) => {
-        item.tooltip = md;
+        stockBarItem.tooltip = md;
       }, item.info, period);
     } else {
       stockBarItem.tooltip = `「今日行情」 ${
