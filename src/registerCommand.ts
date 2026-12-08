@@ -51,6 +51,7 @@ import stockWindVane from './webview/stockWindVane';
 import tucaoForum from './webview/tucaoForum';
 import { StatusBar } from './statusbar/statusBar';
 import binanceTrend from './webview/binanceTrend';
+import openKlinePanel from './webview/klinePanel';
 import { AiConfigView } from './webview/ai-config';
 
 export function registerViewEvent(
@@ -427,6 +428,21 @@ export function registerViewEvent(
   context.subscriptions.push(
     commands.registerCommand('leekfund-private.refreshHotRank', () => {
       hotRankProvider.refresh();
+    })
+  );
+
+  // 浮窗内 K 线周期切换（链接点击后重新悬浮生效）
+  context.subscriptions.push(
+    commands.registerCommand('guanlan.setKlinePeriod', (code: string, period: string) => {
+      LeekFundConfig.setConfig('leek-fund.klinePeriod', period);
+      window.showInformationMessage(`K线周期已切换，重新悬浮个股即可查看`);
+    })
+  );
+
+  // 交互式 K 线面板
+  context.subscriptions.push(
+    commands.registerCommand('guanlan.openKlinePanel', (code: string, name: string, yestclose: number) => {
+      openKlinePanel(code, name, yestclose);
     })
   );
 

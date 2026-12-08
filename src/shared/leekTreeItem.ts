@@ -2,8 +2,10 @@ import { join } from 'path';
 import { ExtensionContext, TreeItem, TreeItemCollapsibleState } from 'vscode';
 import globalState from '../globalState';
 import { DEFAULT_LABEL_FORMAT } from './constant';
+import { LeekFundConfig } from './leekConfig';
 import { FundInfo, IconType, TreeItemType } from './typed';
 import { formatLabelString, formatTreeText, toFixed } from './utils';
+import { buildRichTooltipMarkdown, KlinePeriod, refreshTooltipChart } from '../utils/kline';
 
 export class LeekTreeItem extends TreeItem {
   info: FundInfo;
@@ -254,6 +256,16 @@ export class LeekTreeItem extends TreeItem {
         this.tooltip = '接口不支持，右键删除关注';
       } else if (isFuture) {
         this.tooltip = `【今日行情】${info.name} ${code}\n 涨跌：${info.updown}   百分比：${this.percentText}%\n 最高：${info.high}   最低：${info.low}\n 今开：${info.open}   昨结：${info.yestclose}\n 成交量：${info.volume}   成交额：${info.amount}`;
+      } else if (
+        LeekFundConfig.getConfig('leek-fund.tooltipStyle', 'rich') === 'rich' &&
+        /^(sh|sz|bj|hk|bk)/i.test(code)
+      ) {
+        // 详细版悬浮：行情信息 + K线图(MA/MACD/成交额) + 周期切换链接
+        const period = LeekFundConfig.getConfig('leek-fund.klinePeriod', 'min') as KlinePeriod;
+        this.tooltip = buildRichTooltipMarkdown(info, period);
+        void refreshTooltipChart((md) => {
+          this.tooltip = md;
+        }, info, period);
       } else {
         this.tooltip = `【今日行情】${labelText}${typeText}${symbolText}\n 涨跌：${info.updown}   百分比：${this.percentText}%\n 最高：${info.high}   最低：${info.low}\n 今开：${info.open}   昨收：${info.yestclose}${
           info.afterPrice ? `\n 盘后：${info.afterPrice}   涨跌幅：${info.afterPercent}%` : ''
