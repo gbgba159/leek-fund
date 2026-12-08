@@ -1,10 +1,10 @@
 import Axios from 'axios';
 import { decode } from 'iconv-lite';
-import { Event, EventEmitter, TreeDataProvider } from 'vscode';
+import { Event, EventEmitter, ExtensionContext, TreeDataProvider } from 'vscode';
 import { LeekTreeItem } from '../shared/leekTreeItem';
 import { TreeItemType } from '../shared/typed';
-import { randHeader } from '../shared/utils';
-import { fetchTurnoverRates } from '../utils/miniChart';
+import { formatNumber, randHeader } from '../shared/utils';
+import { fetchTurnoverRates } from '../utils/turnover';
 
 const RANK_API = 'https://emappdata.eastmoney.com/stockrank/getAllCurrentList';
 const SINA_HQ = 'https://hq.sinajs.cn/list=';
@@ -16,8 +16,13 @@ const CACHE_TTL = 5 * 60 * 1000;
 export class HotRankProvider implements TreeDataProvider<LeekTreeItem> {
   private _onDidChangeTreeData: EventEmitter<any> = new EventEmitter<any>();
   readonly onDidChangeTreeData: Event<any> = this._onDidChangeTreeData.event;
+  private context: ExtensionContext;
   private items: Array<LeekTreeItem> = [];
   private cacheTs = 0;
+
+  constructor(context: ExtensionContext) {
+    this.context = context;
+  }
 
   /** 强制刷新（标题栏按钮） */
   refresh(): any {
@@ -60,11 +65,11 @@ export class HotRankProvider implements TreeDataProvider<LeekTreeItem> {
           const updown = q.yestclose
             ? (Number(q.price) - Number(q.yestclose)).toFixed(2)
             : '';
-          return new LeekTreeItem(
+          const treeItem = new LeekTreeItem(
             {
               id: `hotrank_${it.rk}_${code}`,
               code,
-              name: `${it.rk} ${q.name}`,
+              name: q.name,
               price: q.price,
               percent,
               updown,
@@ -72,8 +77,8 @@ export class HotRankProvider implements TreeDataProvider<LeekTreeItem> {
               open: q.open,
               high: q.high,
               low: q.low,
-              volume: q.volume,
-              amount: q.amount,
+              volume: formatNumber(Number(q.volume), 2),
+              amount: formatNumber(Number(q.amount), 2),
               turnoverRate: turnover.get(code),
               showLabel: true,
               isStock: true,
@@ -82,8 +87,11 @@ export class HotRankProvider implements TreeDataProvider<LeekTreeItem> {
               contextValue: 'aStock',
               _itemType: TreeItemType.STOCK,
             },
-            undefined
+            this.context
           );
+          // 第一列：涨跌图标（与股票视图一致）；第二列：以人气排名开头，名称本身不带序号
+          treeItem.label = `${String(it.rk).padEnd(3, ' ')}${treeItem.label as string}`;
+          return treeItem;
         })
         .filter(Boolean) as Array<LeekTreeItem>;
       this.cacheTs = Date.now();

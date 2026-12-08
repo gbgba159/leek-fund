@@ -79,7 +79,7 @@ export async function activate(context: ExtensionContext) {
   const nodeStockProvider = new StockProvider(stockService);
   const binanceProvider = new BinanceProvider(binanceService);
   const forexProvider = new ForexProvider(forexService);
-  const hotRankProvider = new HotRankProvider();
+  const hotRankProvider = new HotRankProvider(context);
 
   const statusBar = new StatusBar(stockService, fundService);
   profitBar = new ProfitStatusBar();
@@ -256,8 +256,6 @@ function setGlobalVariable() {
   globalState.remindSwitch = LeekFundConfig.getConfig('leek-fund.stockRemindSwitch');
 
   globalState.kLineChartSwitch = LeekFundConfig.getConfig('leek-fund.stockKLineChartSwitch');
-
-  globalState.miniChartSwitch = LeekFundConfig.getConfig('leek-fund.stockMiniChart', 1);
 
   globalState.labelFormat = LeekFundConfig.getConfig('leek-fund.labelFormat');
 

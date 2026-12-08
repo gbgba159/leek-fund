@@ -423,22 +423,6 @@ export function registerViewEvent(
     })
   );
 
-  // 个股行内分时小图开关（股票视图标题栏按钮）
-  context.subscriptions.push(
-    commands.registerCommand('leekfund-private.openStockMiniChart', () => {
-      LeekFundConfig.setConfig('leek-fund.stockMiniChart', 1);
-      globalState.miniChartSwitch = 1;
-      stockProvider.refresh();
-    })
-  );
-  context.subscriptions.push(
-    commands.registerCommand('leekfund-private.closeStockMiniChart', () => {
-      LeekFundConfig.setConfig('leek-fund.stockMiniChart', 0);
-      globalState.miniChartSwitch = 0;
-      stockProvider.refresh();
-    })
-  );
-
   // 人气排行刷新
   context.subscriptions.push(
     commands.registerCommand('leekfund-private.refreshHotRank', () => {

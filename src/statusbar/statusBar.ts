@@ -186,9 +186,9 @@ export class StatusBar {
     }
     stockBarItem.tooltip = `「今日行情」 ${
       item.info?.name ?? '今日行情'
-    }（${code}）\n涨跌：${updown}   百分：${percent}%\n最高：${high}   最低：${low}\n今开：${open}   昨收：${yestclose}\n${afterText}${heldText}${
-      turnoverRate ? `换手率：${turnoverRate}%\n` : ''
-    }成交额：${amount}\n更新时间：${
+    }（${code}）\n涨跌：${updown}   百分：${percent}%\n最高：${high}   最低：${low}\n今开：${open}   昨收：${yestclose}\n${afterText}${heldText}成交额：${
+      amount
+    }${turnoverRate ? `   换手率：${turnoverRate}%` : ''}\n更新时间：${
       item.info?.time
     }`;
     stockBarItem.color = deLow ? this.riseColor : this.fallColor;
