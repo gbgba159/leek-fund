@@ -276,11 +276,11 @@ export class HotRankProvider implements TreeDataProvider<LeekTreeItem> {
             contextValue: 'hotRankBoard',
             _itemType: TreeItemType.STOCK,
           },
-          undefined
+          this.context
         );
         treeItem.label = `${String(i + 1).padEnd(3, ' ')}${treeItem.label as string}`;
         const lzg = b.lzg ? `${b.lzg.name}(+${b.lzg.zdf}%)` : '-';
-        treeItem.tooltip = `【板块行情】${name}（${code}）\n涨跌幅：${percent}%\n换手率：${num2(b.hsl)}%   流通市值：${num2(b.ltsz)}亿\n领涨股：${lzg}\n点击打开腾讯行情页`;
+        treeItem.tooltip = `【板块行情】${name}（${code}）\n涨跌幅：${percent}%   涨跌额：${num2(b.zd)}\n成交额：${fmtAmount(Number(b.turnover || 0) * 10000)}   量比：${num2(b.lb)}\n换手率：${num2(b.hsl)}%   上涨/成分：${b.zgb ?? '-'} 家\n主力净流入：${fmtAmount(Number(b.zljlr || 0) * 10000)}（5日 ${fmtAmount(Number(b.zljlr_d5 || 0) * 10000)}）\n总市值：${num2(b.zsz)}亿   领涨股：${lzg}\n5日涨跌：${num2(b.zdf_d5)}%   20日：${num2(b.zdf_d20)}%   年内：${num2(b.zdf_y)}%\n点击打开腾讯行情页`;
         treeItem.command = {
           title: name,
           command: 'vscode.open',
