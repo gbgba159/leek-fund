@@ -24,6 +24,17 @@ export function buildStockInfoTooltip(info: any, updateTime?: string): string {
     info.afterPrice ? ` 盘后：${info.afterPrice}   涨跌幅：${info.afterPercent}%` : '',
     info.heldAmount ? ` 成本：${info.heldPrice}   持仓：${info.heldAmount}` : '',
     ` 成交量：${info.volume ?? '-'}   成交额：${info.amount ?? '-'}   换手率：${info.turnoverRate ? `${info.turnoverRate}%` : '-'}`,
+    info.industry ? ` 行业：${info.industry}` : '',
+    info.pe ? ` 市盈率(TTM)：${info.pe}` : '',
+    info.floatMkt || info.totalMkt
+      ? ` 流通市值：${info.floatMkt ?? '-'}亿   总市值：${info.totalMkt ?? '-'}亿`
+      : '',
+    info.mainInflow || info.superInflow
+      ? ` 主力净流入：${info.mainInflow ?? '-'}亿   超大单：${info.superInflow ?? '-'}亿`
+      : '',
+    info.bigInflow || info.midInflow
+      ? ` 大单：${info.bigInflow ?? '-'}亿   中单：${info.midInflow ?? '-'}亿   小单：${info.smallInflow ?? '-'}亿`
+      : '',
     updateTime ? ` 更新时间：${updateTime}` : '',
   ]
     .filter(Boolean)
@@ -283,11 +294,36 @@ export class LeekTreeItem extends TreeItem {
         this.tooltip = buildStockInfoTooltip(info);
       }
     } else if (isBinanceItem) {
-      this.tooltip = `【今日行情】${info.name}\n 涨跌：${info.updown}   百分比：${this.percentText}%\n 最高：${info.high}   最低：${info.low}\n 今开：${info.open}   昨收：${info.yestclose}\n 成交量：${info.volume}   成交额：${info.amount}`;
+      const fmtTime = (t: any) => {
+        const n = Number(t);
+        return Number.isFinite(n) && n > 0
+          ? new Date(n).toLocaleString('zh-CN', { hour12: false })
+          : '-';
+      };
+      this.tooltip = `【今日行情】${info.name}\n 涨跌：${info.updown}   百分比：${this.percentText}%\n 最高：${info.high}   最低：${info.low}\n 今开：${info.open}   昨收：${info.yestclose}\n 成交量：${info.volume}   成交额：${info.amount}\n 24h加权均价：${info.weightedAvgPrice ?? '-'}\n 24h窗口：${fmtTime(info.openTime)} ~ ${fmtTime(info.closeTime)}`;
     } else if (isForex) {
       this.tooltip = `现汇买入价：${info.spotBuyPrice}\n现钞买入价：${info.cashBuyPrice}\n现汇卖出价：${info.spotSellPrice}\n现钞卖出价：${info.cashSellPrice}\n中行折算价：${info.conversionPrice}\n发布日期：${info.publishDateTime}`;
     } else {
-      this.tooltip = `「${info.name}」(${info.code})`;
+      if (info.fundType || info.stageList) {
+        // 基金增强浮窗
+        const lines = [`「${info.name}」(${info.code})`];
+        if (info.nav) {
+          lines.push(` 单位净值：${info.nav}   累计净值：${info.accNav ?? '-'}   日期：${info.navDate ?? '-'}`);
+        }
+        lines.push(
+          info.fundScale
+            ? ` 基金类型：${info.fundType ?? '-'}   规模：${info.fundScale}亿`
+            : ` 基金类型：${info.fundType ?? '-'}`
+        );
+        const stages: Array<any> = info.stageList || [];
+        if (stages.length) {
+          lines.push(` ${stages.map((s) => `${s.title}：${s.syl}%`).join('  ')}`);
+          lines.push(` ${stages.map((s) => `${s.title}排名：${s.rank}/${s.sc}`).join('  ')}`);
+        }
+        this.tooltip = lines.join('\n');
+      } else {
+        this.tooltip = `「${info.name}」(${info.code})`;
+      }
     }
   }
 }

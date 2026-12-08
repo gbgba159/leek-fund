@@ -12,6 +12,7 @@ import {
 } from '../shared/utils';
 import { LeekService } from './leekService';
 import { executeStocksRemind } from '../shared/remindNotification';
+import { enrichFundData } from '../utils/fundExtra';
 
 const FUND_RANK_API = `http://vip.stock.finance.sina.com.cn/fund_center/data/jsonp.php/IO.XSRV2.CallbackList['hLfu5s99aaIUp7D4']/NetValueReturn_Service.NetValueReturnOpen?page=1&num=40&sort=form_year&asc=0&ccode=&type2=0&type3=`;
 
@@ -188,6 +189,8 @@ export default class FundService extends LeekService {
       });
 
       const fundList = sortData(finalData, order);
+      // 基金增强：类型/净值/规模/阶段涨幅+同类排名
+      await enrichFundData(fundList);
       executeStocksRemind(fundList, this.fundList);
       const oldFundList = this.fundList;
       this.setFundList(fundList);

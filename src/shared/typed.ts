@@ -88,6 +88,24 @@ export interface FundInfo {
   todayHeldPrice?: number; // 当日持仓价
   isSellOut?: boolean; // 是否清仓
   turnoverRate?: string; // 换手率(%)
+  pe?: string; // 市盈率(TTM)
+  floatMkt?: string; // 流通市值(亿)
+  totalMkt?: string; // 总市值(亿)
+  mainInflow?: string; // 主力净流入(亿)
+  superInflow?: string; // 超大单净流入(亿)
+  bigInflow?: string; // 大单净流入(亿)
+  midInflow?: string; // 中单净流入(亿)
+  smallInflow?: string; // 小单净流入(亿)
+  industry?: string; // 行业归属
+  weightedAvgPrice?: string; // 24h加权均价(Binance)
+  openTime?: number; // 24h窗口开始(Binance)
+  closeTime?: number; // 24h窗口结束(Binance)
+  nav?: string; // 单位净值(基金)
+  accNav?: string; // 累计净值(基金)
+  navDate?: string; // 净值日期(基金)
+  fundType?: string; // 基金类型
+  fundScale?: string; // 基金规模(亿)
+  stageList?: Array<{ title: string; syl: string; rank: string; sc: string }>; // 阶段涨幅+同类排名
 }
 
 export const defaultFundInfo: FundInfo = {

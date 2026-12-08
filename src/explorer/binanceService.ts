@@ -104,6 +104,9 @@ export default class BinanceService extends LeekService {
             low: data.lowPrice, // 最低
             showLabel: this.showLabel,
             _itemType: TreeItemType.BINANCE,
+            weightedAvgPrice: data.weightedAvgPrice, // 24h加权均价
+            openTime: data.openTime, // 24h窗口开始
+            closeTime: data.closeTime, // 24h窗口结束
           };
           pairList.push(new LeekTreeItem(obj, this.context));
         } else {
