@@ -11,7 +11,6 @@ import { ForexProvider } from './explorer/forexProvider';
 import { ForexService } from './explorer/forexService';
 import { FundProvider } from './explorer/fundProvider';
 import FundService from './explorer/fundService';
-import { NewsProvider } from './explorer/newsProvider';
 import { StockProvider } from './explorer/stockProvider';
 import StockService from './explorer/stockService';
 import globalState from './globalState';
@@ -79,7 +78,6 @@ export async function activate(context: ExtensionContext) {
   const nodeStockProvider = new StockProvider(stockService);
   const binanceProvider = new BinanceProvider(binanceService);
   const forexProvider = new ForexProvider(forexService);
-  const newsProvider = new NewsProvider();
 
   const statusBar = new StatusBar(stockService, fundService);
   profitBar = new ProfitStatusBar();
@@ -99,10 +97,6 @@ export async function activate(context: ExtensionContext) {
 
   forexTreeView = window.createTreeView('leekFundPrivateView.forex', {
     treeDataProvider: forexProvider,
-  });
-
-  window.createTreeView('leekFundPrivateView.news', {
-    treeDataProvider: newsProvider,
   });
 
   // fix when TreeView collapse https://github.com/giscafer/leek-fund/issues/31
@@ -200,7 +194,6 @@ export async function activate(context: ExtensionContext) {
     statusBar.refresh();
     nodeFundProvider.refresh();
     nodeStockProvider.refresh();
-    newsProvider.refresh();
     binanceProvider.refresh();
     forexProvider.refresh();
     flashNewsOutputServer?.reload();
@@ -215,7 +208,6 @@ export async function activate(context: ExtensionContext) {
     stockService,
     nodeFundProvider,
     nodeStockProvider,
-    newsProvider,
     flashNewsOutputServer,
     binanceProvider,
     forexProvider

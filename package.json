@@ -29,7 +29,6 @@
     "onCommand:leekfund-private.refreshFund",
     "onView:leekFundPrivateView.fund",
     "onView:leekFundPrivateView.stock",
-    "onView:leekFundPrivateView.news",
     "onView:leekFundPrivateView.binance",
     "onView:leekFundPrivateView.forex",
     "onView:leekFundPrivateView.settings",
@@ -57,13 +56,9 @@
           "name": "Stock"
         },
         {
-          "id": "leekFundPrivateView.news",
-          "name": "XueQiu News"
-        },
-        {
           "id": "leekFundPrivateView.binance",
-          "name": "Binance",
-          "visibility": "hidden"
+          "name": "Crypto",
+          "visibility": "visible"
         },
         {
           "id": "leekFundPrivateView.forex",
@@ -241,30 +236,12 @@
         }
       },
       {
-        "command": "leekfund-private.refreshFollow",
-        "title": "刷新关注列表",
-        "icon": "$(refresh)"
-      },
-      {
         "command": "leekfund-private.toggleFlashNews",
         "title": "启用/关闭 OUTPUT Flash News",
         "icon": {
           "light": "resources/light/news.svg",
           "dark": "resources/dark/news.svg"
         }
-      },
-      {
-        "command": "leekfund-private.addNews",
-        "title": "添加关注雪球用户",
-        "icon": "$(add)"
-      },
-      {
-        "command": "leekfund-private.viewUserTimeline",
-        "title": "查看动态（无头像）"
-      },
-      {
-        "command": "leekfund-private.deleteUser",
-        "title": "取消关注"
       },
       {
         "command": "leekfund-private.addBinancePair",
@@ -406,21 +383,6 @@
           "group": "navigation"
         },
         {
-          "command": "leekfund-private.refreshFollow",
-          "when": "view == leekFundPrivateView.news",
-          "group": "navigation"
-        },
-        {
-          "command": "leekfund-private.toggleFlashNews",
-          "when": "view == leekFundPrivateView.news",
-          "group": "navigation"
-        },
-        {
-          "command": "leekfund-private.addNews",
-          "when": "view == leekFundPrivateView.news",
-          "group": "navigation"
-        },
-        {
           "command": "leekfund-private.refreshBinance",
           "when": "view == leekFundPrivateView.binance",
           "group": "navigation"
@@ -546,21 +508,6 @@
           "command": "leekfund-private.setPairTop",
           "when": "view == leekFundPrivateView.binance",
           "group": "group1"
-        },
-        {
-          "command": "leekfund-private.viewUserTimeline",
-          "when": "view == leekFundPrivateView.news",
-          "group": "group0"
-        },
-        {
-          "command": "leekfund-private.deleteUser",
-          "when": "view == leekFundPrivateView.news",
-          "group": "group1"
-        },
-        {
-          "command": "leekfund-private.xuangubaoNews",
-          "when": "view == leekFundPrivateView.news",
-          "group": "navigation"
         }
       ]
     },
@@ -625,7 +572,7 @@
           "default": [
             "BTC_USDT",
             "ETH_USDT",
-            "EOS_USDT"
+            "DOGE_USDT"
           ],
           "description": "配置需要监控的交易对（建议通过界面新增）"
         },
@@ -674,20 +621,6 @@
           "type": "boolean",
           "default": false,
           "description": "是否隐藏状态栏图标"
-        },
-        "leek-fund.newsUserIds": {
-          "type": "array",
-          "default": [
-            "5124430882",
-            "1287305957",
-            "1632326933"
-          ],
-          "description": "雪球用户id（进入雪球用户首页，复制/u/后的数字即可，比如 https://xueqiu.com/u/5124430882 链接的 5124430882）"
-        },
-        "leek-fund.xueqiuCookie": {
-          "type": "string",
-          "default": "",
-          "description": "由于防爬虫机制，需要用户设置雪球网站cookie"
         },
         "leek-fund.fundAmount": {
           "type": "object",
@@ -823,10 +756,6 @@
       {
         "view": "leekFundPrivateView.forex",
         "contents": "无数据，请检查网络"
-      },
-      {
-        "view": "leekFundPrivateView.news",
-        "contents": "无数据，请检查网络或添加关注用户"
       },
       {
         "view": "leekFundPrivateView.settings",

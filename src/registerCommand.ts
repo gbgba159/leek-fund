@@ -25,8 +25,6 @@ import BinanceService from './explorer/binanceService';
 import { ForexProvider } from './explorer/forexProvider';
 import { FundProvider } from './explorer/fundProvider';
 import FundService from './explorer/fundService';
-import { NewsProvider } from './explorer/newsProvider';
-import { NewsService } from './explorer/newsService';
 import { StockProvider } from './explorer/stockProvider';
 import StockService from './explorer/stockService';
 import globalState from './globalState';
@@ -43,7 +41,6 @@ import fundPosition from './webview/fundPosition';
 import fundRank from './webview/fundRank';
 import fundTrend from './webview/fundTrend';
 import leekCenterView from './webview/leekCenterView';
-import openNews from './webview/news';
 import setAmount from './webview/setAmount';
 import setStockPrice from './webview/setStockPrice';
 
@@ -61,12 +58,10 @@ export function registerViewEvent(
   stockService: StockService,
   fundProvider: FundProvider,
   stockProvider: StockProvider,
-  newsProvider: NewsProvider,
   flashNewsOutputServer: FlashNewsOutputServer,
   binanceProvider: BinanceProvider,
   forexProvider: ForexProvider
 ) {
-  const newsService = new NewsService();
   const binanceService = new BinanceService(context);
 
   context.subscriptions.push(
@@ -75,13 +70,6 @@ export function registerViewEvent(
       LeekFundConfig.setConfig('leek-fund.flash-news', !isEnable).then(() => {
         window.showInformationMessage(`已${isEnable ? '关闭' : '启用'} OUTPUT 的 Flash News！`);
       });
-    })
-  );
-
-  context.subscriptions.push(
-    commands.registerCommand('leekfund-private.refreshFollow', () => {
-      newsProvider.refresh();
-      window.showInformationMessage(`刷新成功`);
     })
   );
 
@@ -371,79 +359,6 @@ export function registerViewEvent(
     commands.registerCommand('leekfund-private.stockTrendPic', (target) => {
       const { code, name, type, symbol } = target.info;
       stockTrendPic(code, name, `${type}${symbol}`);
-    })
-  );
-
-  /**
-   * News command
-   */
-  context.subscriptions.push(
-    commands.registerCommand('leekfund-private.newItemClick', (userName, userId) => {
-      openNews(newsService, userId, userName);
-    })
-  );
-  context.subscriptions.push(
-    commands.registerCommand('leekfund-private.viewUserTimeline', (target) => {
-      const userName = target.label;
-      const userId = target.id;
-      openNews(newsService, userId, userName, true);
-    })
-  );
-
-  context.subscriptions.push(
-    commands.registerCommand('leekfund-private.addNews', () => {
-      window
-        .showInputBox({ placeHolder: '请输入雪球用户ID（进入用户首页复制最后的数字串）' })
-        .then(async (id) => {
-          if (!id) {
-            return;
-          }
-          const newsUserIds = LeekFundConfig.getConfig('leek-fund.newsUserIds') || [];
-          if (newsUserIds.includes(id)) {
-            window.showInformationMessage(`ID为 ${id} 的用户已存在，无需添加`);
-            return;
-          }
-          try {
-            const list = await newsService.getNewsUserList([id]);
-            if (list.length === 1) {
-              newsUserIds.push(id);
-              LeekFundConfig.setConfig('leek-fund.newsUserIds', newsUserIds).then(() => {
-                newsProvider.refresh();
-              });
-            }
-          } catch (e) {
-            window.showErrorMessage(`获取用户（${id}）信息失败`);
-          }
-        });
-    })
-  );
-
-  context.subscriptions.push(
-    commands.registerCommand('leekfund-private.deleteUser', (target) => {
-      const newsUserIds = LeekFundConfig.getConfig('leek-fund.newsUserIds') || [];
-      const newIds = newsUserIds.filter((id: string) => id !== target.id);
-      LeekFundConfig.setConfig('leek-fund.newsUserIds', newIds).then(() => {
-        newsProvider.refresh();
-      });
-    })
-  );
-
-  context.subscriptions.push(
-    commands.registerCommand('leekfund-private.setXueqiuCookie', () => {
-      window
-        .showInputBox({
-          placeHolder:
-            '由于防爬虫机制，需要用户设置雪球网站 Cookie（进入雪球网站按F12——>NetWork 复制请求头的 Cookie 值）',
-        })
-        .then(async (cookieString = '') => {
-          const cookie = cookieString.trim();
-          if (!cookie) {
-            return;
-          }
-          LeekFundConfig.setConfig('leek-fund.xueqiuCookie', cookie).then(() => {
-            newsProvider.refresh();
-          });
-        });
     })
   );
 
