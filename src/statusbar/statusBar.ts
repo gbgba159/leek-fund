@@ -6,6 +6,7 @@ import { DEFAULT_LABEL_FORMAT } from '../shared/constant';
 import { LeekFundConfig } from '../shared/leekConfig';
 import { LeekTreeItem } from '../shared/leekTreeItem';
 import { events, formatLabelString } from '../shared/utils';
+import { buildStockInfoTooltip } from '../shared/leekTreeItem';
 
 export class StatusBar {
   private stockService: StockService;
@@ -191,13 +192,7 @@ export class StatusBar {
       arguments: [item.id],
     };
 
-    stockBarItem.tooltip = `「今日行情」 ${
-      item.info?.name ?? '今日行情'
-    }（${code}）\n涨跌：${updown}   百分：${percent}%\n最高：${high}   最低：${low}\n今开：${open}   昨收：${yestclose}\n${afterText}${heldText}成交额：${
-      amount
-    }${turnoverRate ? `   换手率：${turnoverRate}%` : ''}\n更新时间：${
-      item.info?.time
-    }`;
+    stockBarItem.tooltip = `${buildStockInfoTooltip(item.info, item.info?.time)}`;
 
     stockBarItem.show();
     return stockBarItem;

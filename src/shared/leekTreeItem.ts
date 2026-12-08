@@ -5,6 +5,31 @@ import { DEFAULT_LABEL_FORMAT } from './constant';
 import { FundInfo, IconType, TreeItemType } from './typed';
 import { formatLabelString, formatTreeText, toFixed } from './utils';
 
+/**
+ * 统一 A股个股信息浮窗模板（侧栏/状态栏/热门排行共用）
+ */
+export function buildStockInfoTooltip(info: any, updateTime?: string): string {
+  const percent =
+    info.percent !== undefined && info.percent !== ''
+      ? Number(info.percent)
+      : Number(info.yestclose)
+        ? ((Number(info.price) - Number(info.yestclose)) / Number(info.yestclose)) * 100
+        : 0;
+  const pText = `${percent >= 0 ? '+' : '-'}${Math.abs(percent).toFixed(2)}`;
+  return [
+    `【今日行情】${info.name ?? ''}（${info.code ?? ''}）`,
+    ` 涨跌：${info.updown ?? '-'}   百分比：${pText}%`,
+    ` 最高：${info.high ?? '-'}   最低：${info.low ?? '-'}`,
+    ` 今开：${info.open ?? '-'}   昨收：${info.yestclose ?? '-'}`,
+    info.afterPrice ? ` 盘后：${info.afterPrice}   涨跌幅：${info.afterPercent}%` : '',
+    info.heldAmount ? ` 成本：${info.heldPrice}   持仓：${info.heldAmount}` : '',
+    ` 成交量：${info.volume ?? '-'}   成交额：${info.amount ?? '-'}   换手率：${info.turnoverRate ? `${info.turnoverRate}%` : '-'}`,
+    updateTime ? ` 更新时间：${updateTime}` : '',
+  ]
+    .filter(Boolean)
+    .join('\n');
+}
+
 export class LeekTreeItem extends TreeItem {
   info: FundInfo;
   type: string | undefined;
@@ -255,11 +280,7 @@ export class LeekTreeItem extends TreeItem {
       } else if (isFuture) {
         this.tooltip = `【今日行情】${info.name} ${code}\n 涨跌：${info.updown}   百分比：${this.percentText}%\n 最高：${info.high}   最低：${info.low}\n 今开：${info.open}   昨结：${info.yestclose}\n 成交量：${info.volume}   成交额：${info.amount}`;
       } else {
-        this.tooltip = `【今日行情】${labelText}${typeText}${symbolText}\n 涨跌：${info.updown}   百分比：${this.percentText}%\n 最高：${info.high}   最低：${info.low}\n 今开：${info.open}   昨收：${info.yestclose}${
-          info.afterPrice ? `\n 盘后：${info.afterPrice}   涨跌幅：${info.afterPercent}%` : ''
-        }${
-          info.heldAmount ? `\n 成本：${info.heldPrice}   持仓：${info.heldAmount}` : ''
-        }${info.turnoverRate ? `\n 换手率：${info.turnoverRate}%` : ''}\n 成交量：${info.volume}   成交额：${info.amount}`;
+        this.tooltip = buildStockInfoTooltip(info);
       }
     } else if (isBinanceItem) {
       this.tooltip = `【今日行情】${info.name}\n 涨跌：${info.updown}   百分比：${this.percentText}%\n 最高：${info.high}   最低：${info.low}\n 今开：${info.open}   昨收：${info.yestclose}\n 成交量：${info.volume}   成交额：${info.amount}`;
