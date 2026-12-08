@@ -1,4 +1,5 @@
 import Axios from 'axios';
+import { decode } from 'iconv-lite';
 import { LeekTreeItem } from '../shared/leekTreeItem';
 import Log from '../shared/log';
 import { randHeader } from '../shared/utils';
@@ -16,8 +17,37 @@ function toSecid(code: string): string | undefined {
   return undefined;
 }
 
+/** 腾讯 qt 批量换手率回退（~ 分隔，字段38 = 换手率%） */
+async function fetchTurnoverTencent(codes: Array<string>): Promise<Map<string, string>> {
+  const result = new Map<string, string>();
+  const aCodes = codes.filter((c) => /^(sh|sz|bj)/.test(c));
+  if (!aCodes.length) {
+    return result;
+  }
+  try {
+    const resp = await Axios.get(`https://qt.gtimg.cn/q=${aCodes.join(',')}`, {
+      responseType: 'arraybuffer',
+      transformResponse: [(data) => decode(data, 'GBK')],
+      headers: randHeader(),
+      timeout: 8000,
+    });
+    resp.data.split(';').forEach((row: string) => {
+      const m = row.match(/v_(\w+)=/);
+      if (!m) return;
+      const fields = row.split('~');
+      const rate = fields[38];
+      if (rate !== undefined && rate !== '' && Number(rate) >= 0) {
+        result.set(m[1], String(rate));
+      }
+    });
+  } catch (err) {
+    Log.error(`fetchTurnoverTencent error: ${err}`);
+  }
+  return result;
+}
+
 /**
- * 批量获取换手率（东财 ulist 接口，60s 缓存）
+ * 批量获取换手率（东财 ulist 优先，腾讯 qt 回退，60s 缓存）
  * 支持 A股（sh/sz/bj）与港股（hk），返回 code -> 换手率(%)
  */
 export async function fetchTurnoverRates(codes: Array<string>): Promise<Map<string, string>> {
@@ -44,6 +74,7 @@ export async function fetchTurnoverRates(codes: Array<string>): Promise<Map<stri
     const resp = await Axios.get(ULIST_API, {
       params: { fltt: 2, invt: 2, fields: 'f12,f8', secids: key },
       headers: { ...randHeader(), Referer: 'https://quote.eastmoney.com/' },
+      timeout: 8000,
     });
     const diff = resp?.data?.data?.diff || [];
     // 注意：响应里的 f12 是不带市场前缀的代码（如 600519），与 info.code（sh600519）不一致，
@@ -57,6 +88,11 @@ export async function fetchTurnoverRates(codes: Array<string>): Promise<Map<stri
     turnoverCache.set(key, { ts: Date.now(), data: result });
   } catch (err) {
     Log.error(`fetchTurnoverRates error: ${err}`);
+  }
+  // 东财失败/为空时回退腾讯 qt（换手率字段38）
+  if (!result.size) {
+    const tencent = await fetchTurnoverTencent(codes);
+    tencent.forEach((v, k) => result.set(k, v));
   }
   return result;
 }

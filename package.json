@@ -2,7 +2,7 @@
   "name": "guanlan-market",
   "displayName": "观澜行情",
   "description": "观澜行情，VSCode 里安静盯盘：股票 · 基金 · 加密货币 · 热点排行，观澜而不惊",
-  "version": "3.24.0",
+  "version": "1.0.0",
   "author": "Nicky Lao <giscafer@outlook.com>",
   "license": "BSD-3-Clause",
   "keywords": [

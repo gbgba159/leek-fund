@@ -11,13 +11,19 @@ import {
 } from 'vscode';
 import { LeekTreeItem } from '../shared/leekTreeItem';
 import { defaultFundInfo, TreeItemType } from '../shared/typed';
-import { formatNumber, randHeader } from '../shared/utils';
+import { randHeader } from '../shared/utils';
 import { fetchTurnoverRates } from '../utils/turnover';
 
 const RANK_API = 'https://emappdata.eastmoney.com/stockrank/getAllCurrentList';
 const SINA_HQ = 'https://hq.sinajs.cn/list=';
 const BOARD_API = 'https://push2.eastmoney.com/api/qt/clist/get';
 const CACHE_TTL = 5 * 60 * 1000;
+
+/** 数值两位小数安全格式化（NaN/空 → '-'） */
+const num2 = (v: any): string => {
+  const n = Number(v);
+  return Number.isFinite(n) ? n.toFixed(2) : '-';
+};
 
 type RankCategory = 'stock' | 'concept' | 'industry';
 
@@ -101,7 +107,7 @@ export class HotRankProvider implements TreeDataProvider<LeekTreeItem> {
         pageNo: 1,
         pageSize: 50,
       },
-      { headers: { ...randHeader(), 'Content-Type': 'application/json' } }
+      { headers: { ...randHeader(), 'Content-Type': 'application/json' }, timeout: 8000 }
     );
     const rankList: Array<any> = resp?.data?.data || [];
     const sinaCodes = rankList
@@ -127,15 +133,15 @@ export class HotRankProvider implements TreeDataProvider<LeekTreeItem> {
             id: `hotrank_${it.rk}_${code}`,
             code,
             name: q.name,
-            price: Number(q.price).toFixed(2),
+            price: num2(q.price),
             percent,
-            updown,
+            updown: updown ? num2(updown) : '-',
             yestclose: q.yestclose,
             open: q.open,
             high: q.high,
             low: q.low,
-            volume: formatNumber(Number(q.volume), 2),
-            amount: formatNumber(Number(q.amount), 2),
+            volume: num2(q.volume),
+            amount: num2(q.amount),
             turnoverRate: turnover.get(code),
             showLabel: true,
             isStock: true,
@@ -160,7 +166,7 @@ export class HotRankProvider implements TreeDataProvider<LeekTreeItem> {
       const cate = key === 'concept' ? '1975' : '48';
       const resp = await Axios.get(
         `https://d.10jqka.com.cn/v4/blockrank/${cate}/199112/d1000/order/desc/ajax/1/free/1/`,
-        { headers: { ...randHeader(), Referer: 'http://q.10jqka.com.cn/' } }
+        { headers: { ...randHeader(), Referer: 'http://q.10jqka.com.cn/' }, timeout: 8000 }
       );
       let text: string = typeof resp.data === 'string' ? resp.data : JSON.stringify(resp.data);
       // 兼容 /*<script>*/(json) 包装
@@ -214,23 +220,37 @@ export class HotRankProvider implements TreeDataProvider<LeekTreeItem> {
     return this.fetchBoardsEM(type, key);
   }
 
-  /** 东财 clist 回退（含K线浮窗） */
+  /** 概念/行业板块涨跌幅排行：同花顺优先，东财 clist（push2/push2delay 双源）回退 */
   private async fetchBoardsEM(type: string, key: RankCategory): Promise<Array<LeekTreeItem>> {
-    const resp = await Axios.get(BOARD_API, {
-      params: {
-        pn: 1,
-        pz: 50,
-        po: 1,
-        np: 1,
-        fltt: 2,
-        invt: 2,
-        fid: 'f3',
-        fs: `m:90+t:${type}`,
-        fields: 'f2,f3,f12,f14,f104,f105',
-      },
-      headers: { ...randHeader(), Referer: 'https://quote.eastmoney.com/' },
-    });
-    const diff: Array<any> = resp?.data?.data?.diff || [];
+    const params = {
+      pn: 1,
+      pz: 50,
+      po: 1,
+      np: 1,
+      fltt: 2,
+      invt: 2,
+      fid: 'f3',
+      fs: `m:90+t:${type}`,
+      fields: 'f2,f3,f12,f14,f104,f105',
+      ut: 'fa5fd1943c7b386f172d6893dbfba10b',
+    };
+    const headers = { ...randHeader(), Referer: 'https://quote.eastmoney.com/' };
+    const hosts = ['https://push2.eastmoney.com', 'https://push2delay.eastmoney.com'];
+    for (const host of hosts) {
+      try {
+        const resp = await Axios.get(`${host}/api/qt/clist/get`, { params, headers, timeout: 8000 });
+        const diff: Array<any> = resp?.data?.data?.diff || [];
+        if (diff.length) {
+          return this.buildBoardItems(diff);
+        }
+      } catch (err) {
+        console.error(`fetch boards ${host} error:`, err);
+      }
+    }
+    return [];
+  }
+
+  private buildBoardItems(diff: Array<any>): Array<LeekTreeItem> {
     return diff
       .map((item: any) => {
         if (!item?.f12 || !item?.f14) {
@@ -278,6 +298,7 @@ export class HotRankProvider implements TreeDataProvider<LeekTreeItem> {
           (data) => decode(data, 'GB18030'),
         ],
         headers: { ...randHeader(), Referer: 'https://finance.sina.com.cn/' },
+        timeout: 8000,
       });
       resp.data.split('";\n').forEach((row: string) => {
         const codeMatch = row.split('="')[0].split('var hq_str_')[1];
