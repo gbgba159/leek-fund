@@ -381,11 +381,11 @@ export class HotRankProvider implements TreeDataProvider<LeekTreeItem> {
         }
         result[codeMatch] = {
           name: fields[0],
-          open: fields[1],
-          yestclose: fields[2],
-          price: fields[3],
-          high: fields[4],
-          low: fields[5],
+          open: num2(fields[1]),
+          yestclose: num2(fields[2]),
+          price: num2(fields[3]),
+          high: num2(fields[4]),
+          low: num2(fields[5]),
           volume: fields[8],
           amount: fields[9],
         };
