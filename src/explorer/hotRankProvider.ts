@@ -11,7 +11,7 @@ import {
 } from 'vscode';
 import { LeekTreeItem } from '../shared/leekTreeItem';
 import { defaultFundInfo, TreeItemType } from '../shared/typed';
-import { randHeader } from '../shared/utils';
+import { formatNumber, randHeader } from '../shared/utils';
 import { fetchTurnoverRates } from '../utils/turnover';
 
 const RANK_API = 'https://emappdata.eastmoney.com/stockrank/getAllCurrentList';
@@ -23,6 +23,12 @@ const CACHE_TTL = 5 * 60 * 1000;
 const num2 = (v: any): string => {
   const n = Number(v);
   return Number.isFinite(n) ? n.toFixed(2) : '-';
+};
+
+/** 成交量/成交额格式化（股票视图同款：万/亿单位，NaN → '-'） */
+const fmtAmount = (v: any): string => {
+  const n = Number(v);
+  return Number.isFinite(n) ? formatNumber(n, 2) : '-';
 };
 
 type RankCategory = 'stock' | 'concept' | 'industry';
@@ -140,8 +146,8 @@ export class HotRankProvider implements TreeDataProvider<LeekTreeItem> {
             open: q.open,
             high: q.high,
             low: q.low,
-            volume: num2(q.volume),
-            amount: num2(q.amount),
+            volume: fmtAmount(q.volume),
+            amount: fmtAmount(q.amount),
             turnoverRate: turnover.get(code),
             showLabel: true,
             isStock: true,
@@ -159,8 +165,33 @@ export class HotRankProvider implements TreeDataProvider<LeekTreeItem> {
       .filter(Boolean) as Array<LeekTreeItem>;
   }
 
-  /** 概念/行业板块涨跌幅排行：同花顺优先，失败回退东财 clist */
+  /** 概念/行业板块涨跌幅排行：腾讯板块接口优先（拉3页×100本地按zdf排序），同花顺/东财回退 */
   private async fetchBoards(type: string, key: RankCategory): Promise<Array<LeekTreeItem>> {
+    // 1) 腾讯板块排行（hy=行业 gn=概念，接口仅支持价格排序，本地按涨跌幅排序）
+    try {
+      const boardType = key === 'concept' ? 'gn' : 'hy';
+      const all: Array<any> = [];
+      for (let page = 0; page < 3; page++) {
+        const resp = await Axios.get(
+          'https://proxy.finance.qq.com/cgi/cgi-bin/rank/pt/getRank',
+          {
+            params: { board_type: boardType, sort_type: 'price', direct: 'down', offset: page * 100, count: 100 },
+            headers: { ...randHeader(), Referer: 'https://gu.qq.com/' },
+            timeout: 8000,
+          }
+        );
+        const list: Array<any> = resp?.data?.data?.rank_list || [];
+        all.push(...list);
+        if (list.length < 100) break;
+      }
+      const items = this.buildBoardItemsFromTencent(all, key);
+      if (items.length) {
+        return items;
+      }
+    } catch (err) {
+      console.error('fetch boards from tencent error:', err);
+    }
+    // 2) 同花顺回退
     try {
       // 同花顺 blockrank：48=行业，1975=概念
       const cate = key === 'concept' ? '1975' : '48';
@@ -221,6 +252,44 @@ export class HotRankProvider implements TreeDataProvider<LeekTreeItem> {
   }
 
   /** 概念/行业板块涨跌幅排行：同花顺优先，东财 clist（push2/push2delay 双源）回退 */
+  /** 腾讯板块数据 → 行内条目（含换手率/领涨股/市值） */
+  private buildBoardItemsFromTencent(all: Array<any>, key: RankCategory): Array<LeekTreeItem> {
+    return all
+      .filter((b) => b?.name && b?.zdf !== undefined && b?.zdf !== null && b?.zdf !== '-')
+      .sort((a, b) => Number(b.zdf) - Number(a.zdf))
+      .slice(0, 50)
+      .map((b, i) => {
+        const code = String(b.code);
+        const name = String(b.name);
+        const percent = num2(b.zdf);
+        const treeItem = new LeekTreeItem(
+          {
+            id: `hotrank_tx_${code}`,
+            code,
+            name,
+            price: num2(b.zxj),
+            percent,
+            showLabel: true,
+            isStock: true,
+            type: 'tx',
+            symbol: code,
+            contextValue: 'hotRankBoard',
+            _itemType: TreeItemType.STOCK,
+          },
+          undefined
+        );
+        treeItem.label = `${String(i + 1).padEnd(3, ' ')}${treeItem.label as string}`;
+        const lzg = b.lzg ? `${b.lzg.name}(+${b.lzg.zdf}%)` : '-';
+        treeItem.tooltip = `【板块行情】${name}（${code}）\n涨跌幅：${percent}%\n换手率：${num2(b.hsl)}%   流通市值：${num2(b.ltsz)}亿\n领涨股：${lzg}\n点击打开腾讯行情页`;
+        treeItem.command = {
+          title: name,
+          command: 'vscode.open',
+          arguments: [Uri.parse(`https://gu.qq.com/${code}`)],
+        };
+        return treeItem;
+      });
+  }
+
   private async fetchBoardsEM(type: string, key: RankCategory): Promise<Array<LeekTreeItem>> {
     const params = {
       pn: 1,
