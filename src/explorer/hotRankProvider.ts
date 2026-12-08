@@ -25,10 +25,21 @@ const num2 = (v: any): string => {
   return Number.isFinite(n) ? n.toFixed(2) : '-';
 };
 
-/** 成交量/成交额格式化（股票视图同款：万/亿单位，NaN → '-'） */
+/** 成交量/成交额格式化（股票视图同款：万/亿单位，支持负数，NaN → '-'） */
 const fmtAmount = (v: any): string => {
   const n = Number(v);
-  return Number.isFinite(n) ? formatNumber(n, 2) : '-';
+  if (!Number.isFinite(n)) {
+    return '-';
+  }
+  const abs = Math.abs(n);
+  const sign = n < 0 ? '-' : '';
+  if (abs > 1000 * 10000) {
+    return `${sign}${(abs / (10000 * 10000)).toFixed(2)}亿`;
+  }
+  if (abs > 1000) {
+    return `${sign}${(abs / 10000).toFixed(2)}万`;
+  }
+  return `${n.toFixed(2)}`;
 };
 
 type RankCategory = 'stock' | 'concept' | 'industry';
