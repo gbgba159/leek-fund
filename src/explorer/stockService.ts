@@ -12,6 +12,7 @@ import moment = require('moment');
 import momentTz = require('moment-timezone');
 import Log from '../shared/log';
 import { getTencentHKStockData, searchStockList } from '../shared/tencentStock';
+import { enrichStockData } from '../utils/miniChart';
 
 export default class StockService extends LeekService {
   public stockList: Array<LeekTreeItem> = [];
@@ -80,6 +81,8 @@ export default class StockService extends LeekService {
     });
 
     const res = sortData(stockList, order);
+    // 换手率填充 + 行内分时小图
+    await enrichStockData(this.context, res);
     executeStocksRemind(res, this.stockList);
     const oldStockList = this.stockList;
     this.stockList = res;

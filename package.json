@@ -30,6 +30,7 @@
     "onView:leekFundPrivateView.fund",
     "onView:leekFundPrivateView.stock",
     "onView:leekFundPrivateView.binance",
+    "onView:leekFundPrivateView.hotRank",
     "onView:leekFundPrivateView.forex",
     "onView:leekFundPrivateView.settings",
     "onCommand:leekfund-private.toggleStatusBarIconVisibility"
@@ -59,6 +60,10 @@
           "id": "leekFundPrivateView.binance",
           "name": "Crypto",
           "visibility": "visible"
+        },
+        {
+          "id": "leekFundPrivateView.hotRank",
+          "name": "Hot Rank"
         },
         {
           "id": "leekFundPrivateView.forex",
@@ -306,6 +311,21 @@
         "command": "leekfund-private.stockWindVane",
         "title": "选股风向标",
         "icon": "$(graph)"
+      },
+      {
+        "command": "leekfund-private.openStockMiniChart",
+        "title": "开启个股分时小图",
+        "icon": "$(dashboard)"
+      },
+      {
+        "command": "leekfund-private.closeStockMiniChart",
+        "title": "关闭个股分时小图",
+        "icon": "$(close)"
+      },
+      {
+        "command": "leekfund-private.refreshHotRank",
+        "title": "刷新人气排行",
+        "icon": "$(refresh)"
       }
     ],
     "keybindings": [
@@ -400,6 +420,21 @@
         {
           "command": "leekfund-private.refreshForex",
           "when": "view == leekFundPrivateView.forex",
+          "group": "navigation"
+        },
+        {
+          "command": "leekfund-private.openStockMiniChart",
+          "when": "view == leekFundPrivateView.stock && config.leek-fund.stockMiniChart != 1",
+          "group": "navigation"
+        },
+        {
+          "command": "leekfund-private.closeStockMiniChart",
+          "when": "view == leekFundPrivateView.stock && config.leek-fund.stockMiniChart == 1",
+          "group": "navigation"
+        },
+        {
+          "command": "leekfund-private.refreshHotRank",
+          "when": "view == leekFundPrivateView.hotRank",
           "group": "navigation"
         }
       ],
@@ -662,10 +697,15 @@
           "default": 0,
           "description": "筹码分布K线图/常规k线图（1筹码分布K线图，0常规k线图）"
         },
+        "leek-fund.stockMiniChart": {
+          "type": "number",
+          "default": 1,
+          "description": "个股行内分时小图开关（1开启，0关闭）"
+        },
         "leek-fund.labelFormat": {
           "type": "object",
           "default": {
-            "statusBarLabelFormat": "「${name}」${price}  ${icon}（${percent}）",
+            "statusBarLabelFormat": "「${name}」${price}（${percent}）",
             "sidebarStockLabelFormat": "${icon|padRight|4}${percent|padRight|11}${price|padRight|15}「${name}」",
             "sidebarFundLabelFormat": "${icon|padRight|4}${percent|padRight}「${name}」${earnings} ${time}"
           },
@@ -752,6 +792,10 @@
       {
         "view": "leekFundPrivateView.binance",
         "contents": "无数据，请检查网络或添加交易对"
+      },
+      {
+        "view": "leekFundPrivateView.hotRank",
+        "contents": "无数据，请检查网络（数据来自东方财富人气榜）"
       },
       {
         "view": "leekFundPrivateView.forex",

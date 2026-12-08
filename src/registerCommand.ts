@@ -25,6 +25,7 @@ import BinanceService from './explorer/binanceService';
 import { ForexProvider } from './explorer/forexProvider';
 import { FundProvider } from './explorer/fundProvider';
 import FundService from './explorer/fundService';
+import { HotRankProvider } from './explorer/hotRankProvider';
 import { StockProvider } from './explorer/stockProvider';
 import StockService from './explorer/stockService';
 import globalState from './globalState';
@@ -60,7 +61,8 @@ export function registerViewEvent(
   stockProvider: StockProvider,
   flashNewsOutputServer: FlashNewsOutputServer,
   binanceProvider: BinanceProvider,
-  forexProvider: ForexProvider
+  forexProvider: ForexProvider,
+  hotRankProvider: HotRankProvider
 ) {
   const binanceService = new BinanceService(context);
 
@@ -418,6 +420,29 @@ export function registerViewEvent(
   context.subscriptions.push(
     commands.registerCommand('leekfund-private.refreshForex', () => {
       forexProvider.refresh();
+    })
+  );
+
+  // 个股行内分时小图开关（股票视图标题栏按钮）
+  context.subscriptions.push(
+    commands.registerCommand('leekfund-private.openStockMiniChart', () => {
+      LeekFundConfig.setConfig('leek-fund.stockMiniChart', 1);
+      globalState.miniChartSwitch = 1;
+      stockProvider.refresh();
+    })
+  );
+  context.subscriptions.push(
+    commands.registerCommand('leekfund-private.closeStockMiniChart', () => {
+      LeekFundConfig.setConfig('leek-fund.stockMiniChart', 0);
+      globalState.miniChartSwitch = 0;
+      stockProvider.refresh();
+    })
+  );
+
+  // 人气排行刷新
+  context.subscriptions.push(
+    commands.registerCommand('leekfund-private.refreshHotRank', () => {
+      hotRankProvider.refresh();
     })
   );
 

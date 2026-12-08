@@ -11,6 +11,7 @@ import { ForexProvider } from './explorer/forexProvider';
 import { ForexService } from './explorer/forexService';
 import { FundProvider } from './explorer/fundProvider';
 import FundService from './explorer/fundService';
+import { HotRankProvider } from './explorer/hotRankProvider';
 import { StockProvider } from './explorer/stockProvider';
 import StockService from './explorer/stockService';
 import globalState from './globalState';
@@ -78,6 +79,7 @@ export async function activate(context: ExtensionContext) {
   const nodeStockProvider = new StockProvider(stockService);
   const binanceProvider = new BinanceProvider(binanceService);
   const forexProvider = new ForexProvider(forexService);
+  const hotRankProvider = new HotRankProvider();
 
   const statusBar = new StatusBar(stockService, fundService);
   profitBar = new ProfitStatusBar();
@@ -97,6 +99,10 @@ export async function activate(context: ExtensionContext) {
 
   forexTreeView = window.createTreeView('leekFundPrivateView.forex', {
     treeDataProvider: forexProvider,
+  });
+
+  window.createTreeView('leekFundPrivateView.hotRank', {
+    treeDataProvider: hotRankProvider,
   });
 
   // fix when TreeView collapse https://github.com/giscafer/leek-fund/issues/31
@@ -210,7 +216,8 @@ export async function activate(context: ExtensionContext) {
     nodeStockProvider,
     flashNewsOutputServer,
     binanceProvider,
-    forexProvider
+    forexProvider,
+    hotRankProvider
   );
 
   // register command
@@ -249,6 +256,8 @@ function setGlobalVariable() {
   globalState.remindSwitch = LeekFundConfig.getConfig('leek-fund.stockRemindSwitch');
 
   globalState.kLineChartSwitch = LeekFundConfig.getConfig('leek-fund.stockKLineChartSwitch');
+
+  globalState.miniChartSwitch = LeekFundConfig.getConfig('leek-fund.stockMiniChart', 1);
 
   globalState.labelFormat = LeekFundConfig.getConfig('leek-fund.labelFormat');
 

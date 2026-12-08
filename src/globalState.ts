@@ -33,6 +33,7 @@ let isHolidayChina = false; // 初始化状态，默认是false，免得API有�
 
 let showStockErrorInfo = true; // 控制只显示一次错误弹窗（临时处理）
 let immersiveBackground = true; // 基金图表是否沉浸式背景
+let miniChartSwitch = 1; // 个股行内分时小图开关（1开启，0关闭）
 
 let isDevelopment = false; // 是否开发环境
 
@@ -83,6 +84,7 @@ export default {
   labelFormat,
   showStockErrorInfo,
   immersiveBackground,
+  miniChartSwitch,
   isDevelopment,
   fundGroups,
   fundLists,

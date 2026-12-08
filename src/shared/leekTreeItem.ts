@@ -49,6 +49,7 @@ export class LeekTreeItem extends TreeItem {
       publishDateTime = '',
       heldAmount = 0,
       heldPrice = 0,
+      turnoverRate = '',
     } = info;
 
     if (_itemType) {
@@ -245,7 +246,7 @@ export class LeekTreeItem extends TreeItem {
           afterPrice ? `\n 盘后：${afterPrice}   涨跌幅：${afterPercent}%` : ''
         }${
           heldAmount ? `\n 成本：${heldPrice}   持仓：${heldAmount}` : ''
-        }\n 成交量：${volume}   成交额：${amount}`;
+        }${turnoverRate ? `\n 换手率：${turnoverRate}%` : ''}\n 成交量：${volume}   成交额：${amount}`;
       }
     } else if (isBinanceItem) {
       this.tooltip = `【今日行情】${name}\n 涨跌：${updown}   百分比：${_percent}%\n 最高：${high}   最低：${low}\n 今开：${open}   昨收：${yestclose}\n 成交量：${volume}   成交额：${amount}`;
