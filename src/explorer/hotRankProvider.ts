@@ -4,6 +4,7 @@ import { Event, EventEmitter, TreeDataProvider } from 'vscode';
 import { LeekTreeItem } from '../shared/leekTreeItem';
 import { TreeItemType } from '../shared/typed';
 import { randHeader } from '../shared/utils';
+import { fetchTurnoverRates } from '../utils/miniChart';
 
 const RANK_API = 'https://emappdata.eastmoney.com/stockrank/getAllCurrentList';
 const SINA_HQ = 'https://hq.sinajs.cn/list=';
@@ -45,6 +46,7 @@ export class HotRankProvider implements TreeDataProvider<LeekTreeItem> {
         .map((it) => (it.sc || '').toLowerCase())
         .filter(Boolean) as Array<string>;
       const quotes = await this.fetchQuotes(sinaCodes);
+      const turnover = await fetchTurnoverRates(sinaCodes);
       this.items = rankList
         .map((it, index) => {
           const code = sinaCodes[index];
@@ -55,6 +57,9 @@ export class HotRankProvider implements TreeDataProvider<LeekTreeItem> {
           const percent = q.yestclose
             ? (((Number(q.price) - Number(q.yestclose)) / Number(q.yestclose)) * 100).toFixed(2)
             : '0';
+          const updown = q.yestclose
+            ? (Number(q.price) - Number(q.yestclose)).toFixed(2)
+            : '';
           return new LeekTreeItem(
             {
               id: `hotrank_${it.rk}_${code}`,
@@ -62,10 +67,14 @@ export class HotRankProvider implements TreeDataProvider<LeekTreeItem> {
               name: `${it.rk} ${q.name}`,
               price: q.price,
               percent,
+              updown,
               yestclose: q.yestclose,
               open: q.open,
               high: q.high,
               low: q.low,
+              volume: q.volume,
+              amount: q.amount,
+              turnoverRate: turnover.get(code),
               showLabel: true,
               isStock: true,
               type: code.slice(0, 2),
@@ -115,6 +124,8 @@ export class HotRankProvider implements TreeDataProvider<LeekTreeItem> {
           price: fields[3],
           high: fields[4],
           low: fields[5],
+          volume: fields[8],
+          amount: fields[9],
         };
       });
     } catch (err) {

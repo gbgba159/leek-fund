@@ -28,7 +28,16 @@ function toSecid(code: string): string | undefined {
  */
 export async function fetchTurnoverRates(codes: Array<string>): Promise<Map<string, string>> {
   const result = new Map<string, string>();
-  const secids = codes.map(toSecid).filter(Boolean) as Array<string>;
+  const secids: Array<string> = [];
+  const orderedCodes: Array<string> = [];
+  codes.forEach((code) => {
+    const secid = toSecid(code);
+    // 去重保持顺序，便于按响应顺序映射回原始 code
+    if (secid && !secids.includes(secid)) {
+      secids.push(secid);
+      orderedCodes.push(code);
+    }
+  });
   if (!secids.length) {
     return result;
   }
@@ -43,9 +52,12 @@ export async function fetchTurnoverRates(codes: Array<string>): Promise<Map<stri
       headers: { ...randHeader(), Referer: 'https://quote.eastmoney.com/' },
     });
     const diff = resp?.data?.data?.diff || [];
-    diff.forEach((item: any) => {
-      if (item?.f12 && item?.f8 !== undefined && item?.f8 !== '-') {
-        result.set(String(item.f12), String(item.f8));
+    // 注意：响应里的 f12 是不带市场前缀的代码（如 600519），与 info.code（sh600519）不一致，
+    // 必须按请求 secids 的顺序映射回原始 code，否则换手率永远查不到
+    diff.forEach((item: any, index: number) => {
+      const code = orderedCodes[index];
+      if (code && item?.f8 !== undefined && item?.f8 !== '-') {
+        result.set(code, String(item.f8));
       }
     });
     turnoverCache.set(key, { ts: Date.now(), data: result });
@@ -111,6 +123,8 @@ export async function enrichStockData(
       const rate = turnover.get(item.info.code || '');
       if (rate) {
         (item.info as any).turnoverRate = rate;
+        // tooltip 在构造时已生成，填充换手率后需要重建
+        item.buildTooltip();
       }
     });
     if (globalState.miniChartSwitch === 1) {

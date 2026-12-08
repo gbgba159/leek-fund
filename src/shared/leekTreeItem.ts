@@ -11,6 +11,8 @@ export class LeekTreeItem extends TreeItem {
   isCategory: boolean;
   contextValue: string | undefined;
   _itemType?: TreeItemType;
+  /** 形如 "+1.23" 的涨跌幅文本，供 tooltip 组装复用 */
+  private percentText: string = '';
 
   constructor(info: FundInfo, context: ExtensionContext | undefined, isCategory = false) {
     super('', TreeItemCollapsibleState.None);
@@ -109,6 +111,7 @@ export class LeekTreeItem extends TreeItem {
       }
       _percent = '-' + _percent;
     }
+    this.percentText = _percent;
     if (isStop) {
       icon = 'stop';
     }
@@ -228,32 +231,42 @@ export class LeekTreeItem extends TreeItem {
       }
     }
 
+    this.buildTooltip();
+  }
+
+  /**
+   * 组装 tooltip；换手率等增强信息在构造后异步填充，
+   * 填充完成后再调用本方法即可刷新悬浮内容
+   */
+  buildTooltip(): void {
+    const info: any = this.info;
+    const isStockItem = this._itemType === TreeItemType.STOCK;
+    const isBinanceItem = this._itemType === TreeItemType.BINANCE;
+    const isForex = this._itemType === TreeItemType.FOREX;
     if (isStockItem) {
-      const labelText = !showLabel ? name : '';
-
+      const labelText = !info.showLabel ? info.name : '';
+      const code = info.code || '';
       const isFuture = /nf_/.test(code) || /hf_/.test(code);
-
       // type字段：国内期货前缀 `nf_` 。股票的 type 是交易所 (sz,sh,bj)
-      const typeText = type;
-      const symbolText = isFuture ? name : symbol;
-
-      if (type === 'nodata') {
+      const typeText = info.type;
+      const symbolText = isFuture ? info.name : info.symbol;
+      if (info.type === 'nodata') {
         this.tooltip = '接口不支持，右键删除关注';
       } else if (isFuture) {
-        this.tooltip = `【今日行情】${name} ${code}\n 涨跌：${updown}   百分比：${_percent}%\n 最高：${high}   最低：${low}\n 今开：${open}   昨结：${yestclose}\n 成交量：${volume}   成交额：${amount}`;
+        this.tooltip = `【今日行情】${info.name} ${code}\n 涨跌：${info.updown}   百分比：${this.percentText}%\n 最高：${info.high}   最低：${info.low}\n 今开：${info.open}   昨结：${info.yestclose}\n 成交量：${info.volume}   成交额：${info.amount}`;
       } else {
-        this.tooltip = `【今日行情】${labelText}${typeText}${symbolText}\n 涨跌：${updown}   百分比：${_percent}%\n 最高：${high}   最低：${low}\n 今开：${open}   昨收：${yestclose}${
-          afterPrice ? `\n 盘后：${afterPrice}   涨跌幅：${afterPercent}%` : ''
+        this.tooltip = `【今日行情】${labelText}${typeText}${symbolText}\n 涨跌：${info.updown}   百分比：${this.percentText}%\n 最高：${info.high}   最低：${info.low}\n 今开：${info.open}   昨收：${info.yestclose}${
+          info.afterPrice ? `\n 盘后：${info.afterPrice}   涨跌幅：${info.afterPercent}%` : ''
         }${
-          heldAmount ? `\n 成本：${heldPrice}   持仓：${heldAmount}` : ''
-        }${turnoverRate ? `\n 换手率：${turnoverRate}%` : ''}\n 成交量：${volume}   成交额：${amount}`;
+          info.heldAmount ? `\n 成本：${info.heldPrice}   持仓：${info.heldAmount}` : ''
+        }${info.turnoverRate ? `\n 换手率：${info.turnoverRate}%` : ''}\n 成交量：${info.volume}   成交额：${info.amount}`;
       }
     } else if (isBinanceItem) {
-      this.tooltip = `【今日行情】${name}\n 涨跌：${updown}   百分比：${_percent}%\n 最高：${high}   最低：${low}\n 今开：${open}   昨收：${yestclose}\n 成交量：${volume}   成交额：${amount}`;
+      this.tooltip = `【今日行情】${info.name}\n 涨跌：${info.updown}   百分比：${this.percentText}%\n 最高：${info.high}   最低：${info.low}\n 今开：${info.open}   昨收：${info.yestclose}\n 成交量：${info.volume}   成交额：${info.amount}`;
     } else if (isForex) {
-      this.tooltip = `现汇买入价：${spotBuyPrice}\n现钞买入价：${cashBuyPrice}\n现汇卖出价：${spotSellPrice}\n现钞卖出价：${cashSellPrice}\n中行折算价：${conversionPrice}\n发布日期：${publishDateTime}`;
+      this.tooltip = `现汇买入价：${info.spotBuyPrice}\n现钞买入价：${info.cashBuyPrice}\n现汇卖出价：${info.spotSellPrice}\n现钞卖出价：${info.cashSellPrice}\n中行折算价：${info.conversionPrice}\n发布日期：${info.publishDateTime}`;
     } else {
-      this.tooltip = `「${name}」(${code})`;
+      this.tooltip = `「${info.name}」(${info.code})`;
     }
   }
 }
