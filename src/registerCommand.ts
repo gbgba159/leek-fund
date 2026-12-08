@@ -632,7 +632,7 @@ export function registerViewEvent(
 
   context.subscriptions.push(
     commands.registerCommand('leekfund-private.openConfigPage', () => {
-      commands.executeCommand('workbench.action.openSettings', '@ext:leekfund-private.leek-fund-private');
+      commands.executeCommand('workbench.action.openSettings', '@ext:guanlan.guanlan-market');
     })
   );
 
