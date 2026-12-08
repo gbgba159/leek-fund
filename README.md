@@ -1,5 +1,5 @@
 <div align="center">
-<img src="./resources/guanlan.png" alt="观澜行情" width="180"/>
+<img src="https://raw.githubusercontent.com/gbgba159/leek-fund/trae/agent-e6LkGf/resources/guanlan.png" alt="观澜行情" width="128"/>
 
 # 观澜行情
 

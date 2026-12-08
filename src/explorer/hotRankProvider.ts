@@ -129,7 +129,7 @@ export class HotRankProvider implements TreeDataProvider<LeekTreeItem> {
             id: `hotrank_${it.rk}_${code}`,
             code,
             name: q.name,
-            price: q.price,
+            price: Number(q.price).toFixed(2),
             percent,
             updown,
             yestclose: q.yestclose,
