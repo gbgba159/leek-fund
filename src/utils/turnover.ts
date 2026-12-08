@@ -166,6 +166,50 @@ export async function fetchStockExtras(codes: Array<string>): Promise<Map<string
   } catch (err) {
     Log.error(`fetchStockExtras error: ${err}`);
   }
+  // 东财缺失的市盈率/市值用腾讯 qt 兜底（东财值优先）
+  const qtExtras = await fetchQtExtras(codes);
+  qtExtras.forEach((v, code) => {
+    const cur = result.get(code) || {};
+    result.set(code, { ...v, ...cur });
+  });
+  return result;
+}
+
+/** 腾讯 qt 批量：市盈率(39)/流通市值(44)/总市值(45) 兜底 */
+async function fetchQtExtras(codes: Array<string>): Promise<Map<string, any>> {
+  const result = new Map<string, any>();
+  const aCodes = codes.filter((c) => /^(sh|sz|bj)/.test(c));
+  if (!aCodes.length) {
+    return result;
+  }
+  try {
+    const resp = await Axios.get(`https://qt.gtimg.cn/q=${aCodes.join(',')}`, {
+      responseType: 'arraybuffer',
+      transformResponse: [(data) => decode(data, 'GBK')],
+      headers: randHeader(),
+      timeout: 8000,
+    });
+    resp.data.split(';').forEach((row: string) => {
+      const m = row.match(/v_(\w+)=/);
+      if (!m) return;
+      const fields = row.split('~');
+      const data: any = {};
+      if (fields[39] && fields[39] !== '' && fields[39] !== '-') {
+        data.pe = fields[39];
+      }
+      if (fields[44] && Number(fields[44]) > 0) {
+        data.floatMkt = fields[44];
+      }
+      if (fields[45] && Number(fields[45]) > 0) {
+        data.totalMkt = fields[45];
+      }
+      if (Object.keys(data).length) {
+        result.set(m[1], data);
+      }
+    });
+  } catch (err) {
+    Log.error(`fetchQtExtras error: ${err}`);
+  }
   return result;
 }
 

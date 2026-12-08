@@ -29,16 +29,43 @@ export class StockProvider implements TreeDataProvider<LeekTreeItem> {
     this.expandOverseaFuture = LeekFundConfig.getConfig('leek-fund.expandOverseaFuture', false);
   }
 
-  refresh(): any {
-    this._onDidChangeTreeData.fire(undefined);
+  private snapshot = '';
+
+  /** 轮询刷新：数据快照比对，无变化时不触发树重渲染（避免悬浮浮窗被关闭） */
+  async refresh(): Promise<any> {
+    const codes = LeekFundConfig.getConfig('leek-fund.stocks') || [];
+    try {
+      await this.service.getData(codes, this.order);
+    } catch (err) {
+      console.error('stockProvider refresh getData error:', err);
+    }
+    const stockList: Array<any> = this.service.stockList || [];
+    const snap = JSON.stringify(
+      stockList.map((s: any) => [
+        s.info.code,
+        s.info.price,
+        s.info.percent,
+        s.info.turnoverRate,
+        s.info.pe,
+        s.info.mainInflow,
+        s.info.industry,
+      ])
+    );
+    if (snap !== this.snapshot) {
+      this.snapshot = snap;
+      this._onDidChangeTreeData.fire(undefined);
+    }
   }
 
   getChildren(element?: LeekTreeItem | undefined): LeekTreeItem[] | Thenable<LeekTreeItem[]> {
     if (!element) {
       // Root view
       const stockCodes = LeekFundConfig.getConfig('leek-fund.stocks') || [];
-      // const stockList: string[] = uniq(compact(flattenDeep(stockCodes)));
-      return this.service.getData(stockCodes, this.order).then(() => {
+      const fetch =
+        this.service.stockList && this.service.stockList.length
+          ? Promise.resolve()
+          : this.service.getData(stockCodes, this.order);
+      return fetch.then(() => {
         return this.getRootNodes();
       });
     } else {
