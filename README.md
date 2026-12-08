@@ -20,7 +20,7 @@ VSCode 里安静盯盘：股票 · 基金 · 加密货币 · 热点排行，观�
 在 Release / 云盘下载 `.vsix` 后执行：
 
 ```bash
-code --install-extension 观澜行情-x.y.z.vsix
+code --install-extension guanlan.guanlan-market-x.y.z.vsix
 ```
 
 安装或升级后建议 **Reload Window**（重载窗口），避免 Web 视图 Service Worker 缓存问题。
